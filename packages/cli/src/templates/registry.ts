@@ -39,8 +39,16 @@ interface TemplateMeta {
   dir?: string
 }
 
+export interface StackMeta {
+  title?: string
+  description?: string
+  providers?: Record<string, string>
+  modules?: string[]
+}
+
 export interface TemplateIndex {
   templates?: Record<string, TemplateMeta>
+  stacks?: Record<string, StackMeta>
 }
 
 /** Cache directory used for the cloned templates repository. */

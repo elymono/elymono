@@ -1,7 +1,7 @@
 # Phase 10 Step 2 — 设计总览
 
 > 状态：历史设计快照（Phase 10 Step 2），已被后续实施部分取代；**以现状为准**。
-> 校准（2026-12-28）：各包版本已统一为日期版本 `2026.12.24`，但版本号仍手工维护（`scripts/version-sync.ts` / `version-check.ts` 未实现）；
+> 校准（2026-12-28）：版本已改为 SemVer + 日期 build metadata（`0.1.0+2026.12.28`），由 `scripts/version-bump.ts` 维护，`scripts/publish.ts` 发布；`version-check.ts` 未实现；
 > 官方包之间 `peerDependencies` 用精确版本，第三方依赖沿用范围版本（`^` / `~` / `latest`），D4 已废弃；
 > 模板改放在远程仓库 `Elysia-Stack/templates`，由 CLI clone 到 `~/.cache/elysia-stack/templates`（目前只有 `api`），D7 的仓库内 `template/` 未采用；
 > CLI 改用 `@visulima/cerebro` 等 visulima 终端库，不再是零依赖手写 argv；`create-elysia-stack` 包装包（D8）尚未创建。
@@ -11,7 +11,7 @@
 
 | 文档 | 内容 |
 |---|---|
-| `DATE_BASED_VERSIONING.md` | 日期版本格式、统一版本、依赖规则、Git tag |
+| `DATE_BASED_VERSIONING.md` | SemVer + 日期 build metadata 格式、统一版本、依赖规则、发布脚本、Git tag |
 | `PACKAGE_VERSION_STRATEGY.md` | `versions.json` 单一版本源、同步与检查脚本、模板渲染、Workspace、本地验证 |
 | `TEMPLATE_ARCHITECTURE.md` | 两个官方模板的目录、职责、关键代码、Phase 9 复用映射 |
 | `CLI_TEMPLATE_DESIGN.md` | CLI 结构、`create` 体验、`bun create` 入口、向后兼容、测试设计 |

@@ -9,12 +9,12 @@
 
 | 旧设计（后文） | 当前实现 |
 |---|---|
-| 模板在 `src/template/{api,fullstack}`，随 CLI 打包 | 模板在远程 Git 仓库 `https://github.com/Elysia-Stack/templates.git`（`src/templates/registry.ts`）。CLI 用 `git clone --depth 1` / `fetch` 同步到 `~/.cache/elysia-stack/templates`；可用 `ELYSIA_STACK_TEMPLATES_REPO`、`ELYSIA_STACK_TEMPLATES_BRANCH`、`ELYSIA_STACK_TEMPLATES_DIR` 覆盖。模板 id = 远程仓库中的目录名（当前只有 `api`），元数据读仓库根 `template.json` |
-| 两个模板：`api`、`fullstack` | 远程仓库当前只有 `api` |
+| 模板在 `src/template/{api,fullstack}`，随 CLI 打包 | 模板在远程 Git 仓库 `https://github.com/Elysia-Stack/templates.git`（`src/templates/registry.ts`）。CLI 用 `git clone --depth 1` / `fetch` 同步到 `~/.cache/elysia-stack/templates`；可用 `ELYSIA_STACK_TEMPLATES_REPO`、`ELYSIA_STACK_TEMPLATES_BRANCH`、`ELYSIA_STACK_TEMPLATES_DIR` 覆盖。模板目录读仓库根 `elysia.stack.json` 的 `templates.<id>.dir`（当前只有 `base`，目录 `templates/base/`） |
+| 两个模板：`api`、`fullstack` | 远程仓库当前只有 `base`（全栈骨架：`apps/api` + `apps/web` + `packages/{db,ui}` + `deploy/`） |
 | CLI 零外部依赖、`process.argv` 手工解析 | 基于 `@visulima/cerebro`，`create` / `dev` / `build` / `start` / `list` / `version` 命令；输出用 `@visulima/tabular`、`@visulima/spinner`；命令 handler 懒加载 |
 | 版本号由 `version-sync` 生成 `src/version.ts` | `src/cli.ts` 运行时用 `Bun.file(new URL('../package.json', import.meta.url)).json()` 读取 `name` / `version` 传给 Cerebro |
 | `create` 支持交互式提问、`--yes` 默认模板 | 实际：`name` 必填；`--template` 缺省用 `api`；`--yes` 选项存在但无交互流程；非 TTY 不会提问 |
-| 模板依赖全部精确版本 | 模板仓库里的 `api/package.json` 用精确版本（`@elysia-stack/core: 2026.12.24` 等）；本仓库官方包的第三方依赖仍用范围版本 |
+| 模板依赖全部精确版本 | 模板仓库里的 `templates/base/package.json`、`templates/base/apps/api/package.json` 中官方依赖用 `^0.1.0` 范围；第三方依赖仍用精确版本；本仓库官方包的第三方依赖用范围版本 |
 
 其余（渲染跳过列表、只替换 `package.json` 与 `README.md` 的 `__PROJECT_NAME__`、模板禁止 `file:`、默认入口 `src/index.ts` 优先回退 `src/app.ts`、`--no-install`、安装失败退出码 2、渲染失败退出码 3）与实现一致。
 
@@ -74,7 +74,7 @@ elysia-stack create [name] [options]
 | 参数 | 说明 |
 |---|---|
 | `name` | 项目名，同时作为默认目标目录和 package.json 的 `name` |
-| `--template <api\|fullstack>` | 指定模板 |
+| `--template <base>` | 指定模板（当前只有 `base`） |
 | `--dir <path>` | 目标目录，缺省为 `./<name>` |
 | `--no-install` | 不执行 `bun install` |
 | `--yes`, `-y` | 非交互，使用默认值 |
@@ -85,7 +85,7 @@ elysia-stack create [name] [options]
 | 情况 | 行为 |
 |---|---|
 | 给了 `name` 和 `--template` | 完全非交互 |
-| 给了 `--yes` | 非交互，模板缺省 `api`，名称缺省为模板的 `defaultProjectName` |
+| 给了 `--yes` | 非交互，模板缺省 `base`，名称缺省为模板的 `defaultProjectName` |
 | 缺 `name` 或缺 `--template`，且 stdin 是 TTY | 交互提问：先选模板，再输入名称 |
 | 缺 `name` 或缺 `--template`，且 stdin 不是 TTY | 报错退出，提示显式传参或使用 `--yes`（CI 场景） |
 
@@ -221,11 +221,11 @@ create-elysia-stack/
 ```json
 {
   "name": "create-elysia-stack",
-  "version": "2026.12.24",
+  "version": "0.1.0+2026.12.28",
   "type": "module",
   "bin": { "create-elysia-stack": "./bin/create-elysia-stack.ts" },
   "files": ["bin"],
-  "dependencies": { "@elysia-stack/cli": "2026.12.24" }
+  "dependencies": { "@elysia-stack/cli": "^0.1.0" }
 }
 ```
 
@@ -279,7 +279,7 @@ npm 上 `create-elysia-stack` 与 `@elysia-stack` scope 当前均未被占用（
 | 用例 | 断言 |
 |---|---|
 | 模板注册表 | 两个模板，`dir` 存在，包含 `package.json`、`tsconfig.json`、`README.md`、`.env.example`、`.gitignore` |
-| 模板内容规则 | 无 `file:`、无 `any`、无 `require(`、官方包依赖为精确版本 |
+| 模板内容规则 | 无 `file:`、无 `any`、无 `require(`、官方包依赖为 `^0.1.0` 范围 |
 | 名称校验 | 合法 / 非法用例表 |
 | 渲染 | 隐藏文件被复制；`__PROJECT_NAME__` 被替换；其他文件逐字节不变；跳过列表生效 |
 | 目标目录 | 空目录可用；非空目录退出码 1 |

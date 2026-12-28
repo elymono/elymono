@@ -39,8 +39,8 @@ bun run verify:templates         # 模板生成校验
 ```
 
 已知状态（2026-12-28 实测）：
-- `scripts/` 为空目录：根 `package.json` 里的 `version:sync`、`version:check`、`docs:check`、`verify:templates` 指向的 `scripts/*.ts` 还不存在。
-- `packages/cli/tests/cli.test.ts` 的 `generated project type-checks > created project passes tsc --noEmit` 目前失败：生成项目的依赖版本（如 `2026.12.24`）未发布到 npm，`bun install` 拉不到。其它 CLI 测试通过。
+- `scripts/` 只有 `version-bump.ts` 与 `publish.ts`；根 `package.json` 里的 `version:sync`、`version:check`、`docs:check`、`verify:templates` 仍指向不存在的 `scripts/*.ts`。
+- `packages/cli/tests/cli.test.ts` 的 `generated project type-checks > created project passes tsc --noEmit` 需要能解析 `^0.1.0`（npm 上需已发布对应版本，或本地用 `file:` 覆盖）。
 - `_archived/validation-app-legacy` 的测试引用已不存在的旧路径，必失败；不要改 `_archived/`。
 
 ## 架构
@@ -55,8 +55,8 @@ bun run verify:templates         # 模板生成校验
 @elysia-stack/cli             elysia-stack 二进制：create / dev / build / start / list
 ```
 
-- `core` 是唯一基础层；其它包用 `peerDependencies: {"@elysia-stack/core": "2026.12.24"}` 声明（日期精确版本，改版本时一起改），只在 devDependencies 里用 `workspace:*` 做本地测试。
-- 官方包版本统一为日期版本 `2026.12.24`（`versions.json` 的 `version` 与各包 `package.json` 一致），**手工维护**，没有 `version-sync` 脚本；第三方依赖仍用范围版本（`^` / `~` / `latest`），不要求精确锁定。
+- `core` 是唯一基础层；其它包用 `peerDependencies: {"@elysia-stack/core": "^0.1.0"}` 声明（范围，发 patch/minor 不用改），只在 devDependencies 里用 `workspace:*` 做本地测试。
+- 官方包版本统一为 SemVer + 日期 build metadata（当前 `0.1.0+2026.12.28`，`versions.json` 的 `version` 与各包 `package.json` 一致），由 `bun run version:bump --write` 写入、`bun run publish:packages` 发布（`--tag latest`）；第三方依赖仍用范围版本（`^` / `~` / `latest`），不要求精确锁定。
 - 所有包 `main`/`types` 直接指向 `./src/index.ts`，**不构建、不打包**，Bun 原生消费 TS。
 - 相对 import 带 `.js` 扩展名；源码**零 `any`**；`strict` + `noUncheckedIndexedAccess` + `moduleResolution: bundler`（继承 `packages/tsconfig/base.json`）。
 

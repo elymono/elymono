@@ -57,12 +57,21 @@ describe('template registry', () => {
     expect(existsSync(join(apiDir, 'config/default.ts'))).toBe(true)
   })
 
-  test('template package.json uses exact versions (no ^, ~, latest)', () => {
-    const pkgContent = readFileSync(join(BASE_TEMPLATE_DIR, 'package.json'), 'utf-8')
-    expect(pkgContent).not.toContain('"^')
-    expect(pkgContent).not.toContain('"~')
-    expect(pkgContent).not.toContain('"latest"')
-    expect(pkgContent).not.toContain('"file:')
+  test('template package.json uses ^0.1.0 for @elysia-stack and exact third-party versions', () => {
+    const pkg = JSON.parse(readFileSync(join(BASE_TEMPLATE_DIR, 'package.json'), 'utf-8')) as {
+      dependencies?: Record<string, string>
+      devDependencies?: Record<string, string>
+    }
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies }
+    for (const [key, version] of Object.entries(deps)) {
+      if (key.startsWith('@elysia-stack/')) expect(version).toBe('^0.1.0')
+      else {
+        expect(version).not.toContain('^')
+        expect(version).not.toContain('~')
+        expect(version).not.toBe('latest')
+      }
+      expect(version).not.toContain('file:')
+    }
   })
 
   test('template source files contain no any keyword', () => {
@@ -156,11 +165,11 @@ describe('create command', () => {
     }
     expect(pkg.type).toBe('module')
     expect(pkg.private).toBe(true)
-    expect(pkg.dependencies['@elysia-stack/core']).toBeDefined()
+    expect(pkg.dependencies['@elysia-stack/core']).toBe('^0.1.0')
     expect(pkg.dependencies['elysia']).toBeDefined()
-    // No range specifiers
     for (const [key, version] of Object.entries(pkg.dependencies)) {
-      expect(version).not.toMatch(/^[\^~]/)
+      if (key.startsWith('@elysia-stack/')) expect(version).toMatch(/^\^/)
+      else expect(version).not.toMatch(/^[\^~]/)
       expect(version).not.toBe('latest')
     }
   })
@@ -265,7 +274,7 @@ describe('CLI help and version', () => {
       { cwd: CLI_DIR, stdio: ['pipe', 'pipe', 'pipe'] },
     )
     const stdout = await new Response(proc.stdout).text()
-    expect(stdout).toContain('elysia-stack')
+    expect(stdout).toContain('create-elysia-stack')
     expect(stdout).toContain('create')
     expect(stdout).toContain('dev')
     expect(stdout).toContain('build')

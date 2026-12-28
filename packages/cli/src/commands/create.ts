@@ -2,25 +2,65 @@
 // create command — scaffold a new Elysia-Stack project
 // ============================================================
 
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Toolbox } from '@visulima/cerebro'
 import { createTable } from '@visulima/tabular'
 import { createSpinner } from '@visulima/spinner'
+import { bold, cyan, dim } from '@visulima/colorize'
 import { findTemplate, getDefaultTemplate, listTemplates, type TemplateDefinition } from '../templates/registry.js'
 import { renderTemplate } from '../templates/render.js'
+import { banner, fail, ok, step } from '../ui/banner.js'
+import { parseModuleList, writeStackFile, type Database, type StackFile } from '../utils/stack.js'
+
+const DATABASES: readonly Database[] = ['sqlite', 'postgres', 'mysql']
+const DEFAULT_PROVIDERS: Record<Database, Record<string, string>> = {
+  sqlite: { db: 'db-sqlite', queue: 'queue-db' },
+  postgres: { db: 'db-postgres', queue: 'queue-db' },
+  mysql: { db: 'db-mysql', queue: 'queue-db' },
+}
+
+const STACKS: Record<string, { title: string; modules: string[] }> = {
+  api: { title: 'API starter', modules: ['security'] },
+  saas: { title: 'SaaS starter', modules: ['auth', 'tenancy', 'billing', 'security', 'rate-limit'] },
+}
+
+function listTemplatesTable(templates: TemplateDefinition[]): string {
+  const table = createTable({ showHeader: true })
+  table.setHeaders(['ID', 'Name', 'Description'])
+  for (const t of templates) table.addRow([t.id, t.name, t.description])
+  return table.toString()
+}
 
 async function handler({ argument, options, logger }: Toolbox): Promise<void> {
-  const projectName = argument[0] as string
+  const version = (await Bun.file(new URL('../../package.json', import.meta.url)).json() as { version?: string }).version ?? ''
+  const rawName = argument[0] as string
   const templateId = typeof options.template === 'string' ? options.template : undefined
   const dirOverride = typeof options.dir === 'string' ? options.dir : undefined
+  const stackName = typeof options.stack === 'string' ? options.stack : 'api'
+  const database = (typeof options.database === 'string' ? options.database : 'sqlite') as Database
+  const extraModules = parseModuleList(options.modules as unknown)
+
+  logger.log(banner(version))
+  logger.log('')
+
+  if (!STACKS[stackName]) {
+    logger.error(fail(`Unknown stack '${stackName}'. Use one of: ${Object.keys(STACKS).join(', ')}`))
+    process.exit(1)
+  }
+  if (!DATABASES.includes(database)) {
+    logger.error(fail(`Unknown database '${database}'. Use one of: ${DATABASES.join(', ')}`))
+    process.exit(1)
+  }
 
   // ── Resolve template ─────────────────────────────────────
   let templates: TemplateDefinition[]
   try {
+    const spinner = createSpinner('Fetching templates...').start()
     templates = listTemplates()
+    spinner.succeed(`Found ${templates.length} template(s)`)
   } catch (err) {
-    logger.error((err as Error).message)
+    logger.error(fail((err as Error).message))
     process.exit(1)
   }
 
@@ -28,95 +68,95 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
   if (templateId) {
     const found = findTemplate(templateId, templates)
     if (!found) {
-      logger.error(`Unknown template '${templateId}'.`)
+      logger.error(fail(`Unknown template '${templateId}'.`))
       logger.error('Available templates:')
-      const table = createTable({ showHeader: true })
-      table.setHeaders(['ID', 'Name', 'Description'])
-      for (const t of templates) {
-        table.addRow([t.id, t.name, t.description])
-      }
-      logger.error(table.toString())
+      logger.error(listTemplatesTable(templates))
       process.exit(1)
     }
     template = found
   } else {
-    // Default to first template when no --template specified
     try {
       template = getDefaultTemplate(templates)
     } catch (err) {
-      logger.error((err as Error).message)
+      logger.error(fail((err as Error).message))
       process.exit(1)
     }
   }
 
   // ── Validate project name ────────────────────────────────
-  if (projectName.includes('..')) {
-    logger.error(`Invalid project name '${projectName}'. Do not use '..' in path.`)
+  if (rawName.includes('..')) {
+    logger.error(fail(`Invalid project name '${rawName}'. Do not use '..' in path.`))
     process.exit(1)
   }
-
-  // npm package name rules
-  if (projectName.length > 214) {
-    logger.error('Project name must be ≤ 214 characters.')
+  if (rawName.length > 214) {
+    logger.error(fail('Project name must be ≤ 214 characters.'))
     process.exit(1)
   }
 
   // Strip scope for directory name
-  const dirName = projectName.startsWith('@')
-    ? projectName.split('/').pop() ?? projectName
-    : projectName
+  const dirName = rawName.startsWith('@') ? rawName.split('/').pop() ?? rawName : rawName
+  const targetDir = dirOverride ? resolve(process.cwd(), dirOverride) : resolve(process.cwd(), dirName)
 
-  // ── Resolve target directory ─────────────────────────────
-  const targetDir = dirOverride
-    ? resolve(process.cwd(), dirOverride)
-    : resolve(process.cwd(), dirName)
-
-  // Check target directory
-  if (existsSync(targetDir)) {
-    const contents = readdirSync(targetDir)
-    if (contents.length > 0) {
-      logger.error(`Directory '${targetDir}' already exists and is not empty.`)
-      logger.error(`First conflicting entry: ${contents[0]}`)
-      process.exit(1)
-    }
-    // Empty directory is fine, we'll use it
+  if (existsSync(targetDir) && readdirSync(targetDir).length > 0) {
+    logger.error(fail(`Directory '${targetDir}' already exists and is not empty.`))
+    process.exit(1)
   }
 
-  // ── Render template ──────────────────────────────────────
-  logger.log(`Creating Elysia-Stack project: ${projectName}`)
-  logger.log(`Template: ${template.name}`)
+  // ── Render ───────────────────────────────────────────────
+  logger.log(step(`Template: ${bold(template.name)} ${dim(`(${template.id})`)}`))
+  logger.log(step(`Stack: ${bold(stackName)} ${dim(`(${STACKS[stackName]!.title})`)}`))
+  logger.log(step(`Database: ${bold(database)}`))
   logger.log('')
 
+  let renderResult: { filesCopied: number; filesReplaced: number }
   try {
-    const result = renderTemplate({
-      templateDir: template.dir,
-      targetDir,
-      projectName,
-    })
-
-    logger.log(`Rendered ${result.filesCopied} files (${result.filesReplaced} with replacements).`)
+    const spinner = createSpinner('Rendering project...').start()
+    renderResult = renderTemplate({ templateDir: template.dir, targetDir, projectName: rawName })
+    spinner.succeed(`Rendered ${renderResult.filesCopied} files (${renderResult.filesReplaced} replaced)`)
   } catch (err) {
-    logger.error((err as Error).message)
+    logger.error(fail((err as Error).message))
     process.exit(3)
   }
 
-  // ── Install dependencies ─────────────────────────────────
+  // ── Write stack file ─────────────────────────────────────
+  const modules = Array.from(new Set([...STACKS[stackName]!.modules, ...extraModules]))
+  const stackFile: StackFile = {
+    name: rawName,
+    stack: stackName,
+    database,
+    modules,
+    providers: DEFAULT_PROVIDERS[database]!,
+    registries: { default: 'https://elysia-stack.dev/r' },
+  }
+  writeStackFile(targetDir, stackFile)
+  logger.log(ok(`Wrote ${cyan('elysia.stack.json')}`))
+
+  // Create placeholder modules directories for declared modules
+  for (const mod of modules) {
+    const modDir = resolve(targetDir, 'modules', mod)
+    if (!existsSync(modDir)) {
+      const { mkdirSync } = await import('node:fs')
+      mkdirSync(modDir, { recursive: true })
+      writeFileSync(
+        resolve(modDir, 'module.json'),
+        `${JSON.stringify({ name: mod, version: '0.1.0', title: mod, provides: [], requires: [], optional: [] }, null, 2)}\n`,
+      )
+    }
+  }
+
+  // ── Install ──────────────────────────────────────────────
   if (options.install !== false) {
     logger.log('')
-
     const spinner = createSpinner('Installing dependencies...').start()
-
     const proc = Bun.spawn(['bun', 'install'], {
       cwd: targetDir,
       stdio: ['inherit', 'pipe', 'pipe'],
     })
-
     const [stdout, stderr, exitCode] = await Promise.all([
       new Response(proc.stdout).text(),
       new Response(proc.stderr).text(),
       proc.exited,
     ])
-
     if (exitCode === 0) {
       spinner.succeed('Dependencies installed')
     } else {
@@ -133,21 +173,21 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
 
   // ── Success output ───────────────────────────────────────
   logger.log('')
-  logger.log(`Created ${projectName} from template "${template.name}".`)
+  logger.log(bold(ok(`Created ${rawName}`)))
+  logger.log(dim(`  ${targetDir}`))
+  if (modules.length > 0) {
+    logger.log('')
+    logger.log(`Modules: ${modules.map((m) => cyan(m)).join(' ')}`)
+  }
   logger.log('')
-  logger.log('Next steps:')
-  logger.log(`  cd ${targetDir}`)
-  logger.log('  bun dev')
-
+  logger.log(bold('Next steps:'))
+  logger.log(`  ${cyan('cd')} ${targetDir}`)
+  logger.log(`  ${cyan('bun dev')}`)
   if (template.notes.length > 0) {
     logger.log('')
-    for (const note of template.notes) {
-      logger.log(note)
-    }
+    for (const note of template.notes) logger.log(note)
   }
-
   logger.log('')
 }
 
 export default handler
-
