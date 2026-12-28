@@ -21,7 +21,9 @@
     "version:sync": "bun scripts/version-sync.ts",
     "version:check": "bun scripts/version-check.ts",
     "docs:check": "bun scripts/docs-check.ts",
-    "verify:templates": "bun scripts/verify-templates.ts"
+    "verify:templates": "bun scripts/verify-templates.ts",
+    "version:bump": "bun scripts/version-bump.ts",
+    "publish:packages": "bun scripts/publish.ts"
   },
   "dependencies": {
     "@types/bun": "^1.5.0"

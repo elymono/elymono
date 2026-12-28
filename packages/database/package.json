@@ -1,6 +1,6 @@
 {
   "name": "@elysia-stack/database",
-  "version": "2026.12.24",
+  "version": "2026.12.28-2",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -9,7 +9,7 @@
     "typecheck": "bun x tsc --noEmit"
   },
   "peerDependencies": {
-    "@elysia-stack/core": "2026.12.24"
+    "@elysia-stack/core": ">=2026.12.24-1"
   },
   "devDependencies": {
     "@elysia-stack/core": "workspace:*",

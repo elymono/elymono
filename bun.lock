@@ -10,7 +10,7 @@
     },
     "packages/auth": {
       "name": "@elysia-stack/auth",
-      "version": "2026.12.24",
+      "version": "2026.12.28-2",
       "dependencies": {
         "better-auth": "~1.7.31",
       },
@@ -22,13 +22,13 @@
         "typescript": "catalog:",
       },
       "peerDependencies": {
-        "@elysia-stack/core": "2026.12.24",
+        "@elysia-stack/core": ">=2026.12.24-1",
         "elysia": ">=2.0.0-rc.7",
       },
     },
     "packages/cli": {
       "name": "@elysia-stack/cli",
-      "version": "2026.12.24",
+      "version": "2026.12.28-2",
       "bin": {
         "elysia-stack": "./src/cli.ts",
       },
@@ -48,7 +48,7 @@
     },
     "packages/core": {
       "name": "@elysia-stack/core",
-      "version": "2026.12.24",
+      "version": "2026.12.28-2",
       "dependencies": {
         "@inferdi/elysia2": "^7.0.1",
         "@inferdi/inferdi": "^7.0.1",
@@ -64,19 +64,19 @@
     },
     "packages/database": {
       "name": "@elysia-stack/database",
-      "version": "2026.12.24",
+      "version": "2026.12.28-2",
       "devDependencies": {
         "@elysia-stack/core": "workspace:*",
         "@types/bun": "catalog:",
         "typescript": "catalog:",
       },
       "peerDependencies": {
-        "@elysia-stack/core": "2026.12.24",
+        "@elysia-stack/core": ">=2026.12.24-1",
       },
     },
     "packages/logger": {
       "name": "@elysia-stack/logger",
-      "version": "2026.12.24",
+      "version": "2026.12.28-2",
       "dependencies": {
         "@visulima/pail": "latest",
       },
@@ -87,13 +87,13 @@
         "typescript": "catalog:",
       },
       "peerDependencies": {
-        "@elysia-stack/core": "2026.12.24",
+        "@elysia-stack/core": ">=2026.12.24-1",
         "elysia": ">=2.0.0-rc.7",
       },
     },
     "packages/tsconfig": {
       "name": "@elysia-stack/tsconfig",
-      "version": "2026.12.24",
+      "version": "2026.12.28-2",
     },
   },
   "catalog": {
