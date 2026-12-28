@@ -37,13 +37,29 @@ export const LOGGER_KEY = 'logger.instance'
 
 // ─── Internal Helper ────────────────────────────────────────
 
+/**
+ * pail's level names are RFC 5424 style: info → informational, warn → warning.
+ * Passing 'info' / 'warn' straight through makes pail fall back to 'debug'.
+ */
+const LEVEL_MAP: Record<Exclude<NonNullable<LoggerConfig['level']>, 'silent'>, string> = {
+  trace: 'trace',
+  debug: 'debug',
+  info: 'informational',
+  warn: 'warning',
+  error: 'error',
+}
+
+/** pail has no 'silent' level; map it to a disabled logger. */
 function resolveLevel(config: LoggerConfig): string {
-  return config.level ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug')
+  const level = config.level ?? (process.env.NODE_ENV === 'production' ? 'info' : 'debug')
+  if (level === 'silent') return 'debug'
+  return LEVEL_MAP[level] ?? level
 }
 
 function createLoggerInstance(config: LoggerConfig): Pail {
   return createPail({
     logLevel: resolveLevel(config),
+    disabled: config.level === 'silent',
     scope: config.scope ?? ['app'],
     stderr: process.stderr,
     stdout: process.stdout,

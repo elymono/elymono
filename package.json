@@ -2,6 +2,10 @@
   "name": "elysia-stack",
   "private": true,
   "type": "module",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "workspaces": {
     "packages": [
       "packages/*"

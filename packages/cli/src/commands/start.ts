@@ -2,10 +2,36 @@
 // start command — start production server
 // ============================================================
 
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Toolbox } from '@visulima/cerebro'
 import { findProjectRoot } from '../utils/project.js'
+
+/**
+ * Build outputs live in dist/ under the entry's basename: `bun build
+ * src/index.ts` emits `dist/index.js`. `--compile` emits `dist/app`.
+ */
+function findBuildOutput(projectRoot: string): { path: string; compiled: boolean } | undefined {
+  const distDir = resolve(projectRoot, 'dist')
+  if (!existsSync(distDir)) return undefined
+
+  const compiled = resolve(distDir, 'app')
+  if (existsSync(compiled)) return { path: compiled, compiled: true }
+
+  const candidates = ['index.js', 'app.js', 'main.js', 'server.js']
+  for (const name of candidates) {
+    const path = resolve(distDir, name)
+    if (existsSync(path)) return { path, compiled: false }
+  }
+
+  // Any other single bundled .js in dist/ (entry with a custom name).
+  const jsFiles = readdirSync(distDir).filter((f) => f.endsWith('.js'))
+  if (jsFiles.length === 1) {
+    return { path: resolve(distDir, jsFiles[0]!), compiled: false }
+  }
+
+  return undefined
+}
 
 async function handler({ argument, logger }: Toolbox): Promise<void> {
   const projectRoot = findProjectRoot()
@@ -17,8 +43,6 @@ async function handler({ argument, logger }: Toolbox): Promise<void> {
   }
 
   // Check for compiled binary first, then bundled JS
-  const compiledPath = resolve(projectRoot, 'dist/app')
-  const bundledPath = resolve(projectRoot, 'dist/app.js')
   const entryPoint = argument[0]
 
   let runTarget: string
@@ -26,16 +50,16 @@ async function handler({ argument, logger }: Toolbox): Promise<void> {
 
   if (entryPoint) {
     runTarget = resolve(projectRoot, entryPoint)
-  } else if (existsSync(compiledPath)) {
-    runTarget = compiledPath
-    isCompiled = true
-  } else if (existsSync(bundledPath)) {
-    runTarget = bundledPath
   } else {
-    logger.error('No build output found in dist/.')
-    logger.error('Run "elysia-stack build" first, or specify an entry point:')
-    logger.error('  elysia-stack start src/app.ts')
-    process.exit(1)
+    const output = findBuildOutput(projectRoot)
+    if (!output) {
+      logger.error('No build output found in dist/.')
+      logger.error('Run "elysia-stack build" first, or specify an entry point:')
+      logger.error('  elysia-stack start src/index.ts')
+      process.exit(1)
+    }
+    runTarget = output.path
+    isCompiled = output.compiled
   }
 
   if (!existsSync(runTarget)) {

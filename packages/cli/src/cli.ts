@@ -8,9 +8,11 @@ import versionCommand from '@visulima/cerebro/command/version'
 import { createTable } from '@visulima/tabular'
 import { listTemplates } from './templates/registry.js'
 
+const pkg = await Bun.file(new URL('../package.json', import.meta.url)).json() as { name: string; version: string }
+
 const cli = new Cerebro('elysia-stack', {
-  packageName: 'elysia-stack',
-  packageVersion: '0.1.0',
+  packageName: pkg.name,
+  packageVersion: pkg.version,
 })
 
 cli.addCommand(versionCommand)

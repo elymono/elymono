@@ -1,6 +1,11 @@
 # Phase 10 Step 2 — 设计总览
 
-> 状态：设计完成，阻塞项已确认，等待实施指令。Step 2 未修改任何代码。
+> 状态：历史设计快照（Phase 10 Step 2），已被后续实施部分取代；**以现状为准**。
+> 校准（2026-12-28）：各包版本已统一为日期版本 `2026.12.24`，但版本号仍手工维护（`scripts/version-sync.ts` / `version-check.ts` 未实现）；
+> 官方包之间 `peerDependencies` 用精确版本，第三方依赖沿用范围版本（`^` / `~` / `latest`），D4 已废弃；
+> 模板改放在远程仓库 `Elysia-Stack/templates`，由 CLI clone 到 `~/.cache/elysia-stack/templates`（目前只有 `api`），D7 的仓库内 `template/` 未采用；
+> CLI 改用 `@visulima/cerebro` 等 visulima 终端库，不再是零依赖手写 argv；`create-elysia-stack` 包装包（D8）尚未创建。
+> 细节见 `DATE_BASED_VERSIONING.md`、`PACKAGE_VERSION_STRATEGY.md`、`CLI_TEMPLATE_DESIGN.md` §0。
 
 ## 1. 交付物
 

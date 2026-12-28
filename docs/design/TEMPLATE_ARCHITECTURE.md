@@ -1,7 +1,9 @@
 # Template Architecture — 两个官方模板
 
-> 状态：设计稿（Phase 10 Step 2），尚未实施。
+> 状态：设计稿（Phase 10 Step 2），未完全实施；与现状的差异见本节下方。
 > 第一版只提供两个模板：API Starter 与 Fullstack Backend。不增加第三个。
+
+**与现状的差异（2026-12-28 校准）**：模板不在本仓库，而是远程仓库 `https://github.com/Elysia-Stack/templates.git` 的 `templates/`（或根）下的目录，CLI 首次使用时 clone 到 `~/.cache/elysia-stack/templates`；目前远程仓库只有 `api` 模板（`API Starter`），`fullstack` 模板尚未建立。模板的 `package.json` 中官方包用精确日期版本（当前 `2026.12.24`），第三方依赖用范围版本。§2.6 提到的旧 `template/` 目录与本仓库无关。
 
 ## 1. 设计原则
 

@@ -55,7 +55,8 @@ bun run verify:templates         # 模板生成校验
 @elysia-stack/cli             elysia-stack 二进制：create / dev / build / start / list
 ```
 
-- `core` 是唯一基础层；其它包用 `peerDependencies: {"@elysia-stack/core": "^0.1.0"}` 声明，只在 devDependencies 里用 `workspace:*` 做本地测试。
+- `core` 是唯一基础层；其它包用 `peerDependencies: {"@elysia-stack/core": "2026.12.24"}` 声明（日期精确版本，改版本时一起改），只在 devDependencies 里用 `workspace:*` 做本地测试。
+- 官方包版本统一为日期版本 `2026.12.24`（`versions.json` 的 `version` 与各包 `package.json` 一致），**手工维护**，没有 `version-sync` 脚本；第三方依赖仍用范围版本（`^` / `~` / `latest`），不要求精确锁定。
 - 所有包 `main`/`types` 直接指向 `./src/index.ts`，**不构建、不打包**，Bun 原生消费 TS。
 - 相对 import 带 `.js` 扩展名；源码**零 `any`**；`strict` + `noUncheckedIndexedAccess` + `moduleResolution: bundler`（继承 `packages/tsconfig/base.json`）。
 
@@ -100,7 +101,8 @@ bun run verify:templates         # 模板生成校验
 ## 约定
 
 - 命名：包 `@elysia-stack/<name>` ↔ `packages/<name>` ↔ 模块文件 `<name>.ts`；module `name` kebab-case；provider key `<package>.<service>` 点分命名空间；公开 API 只从各包 `src/index.ts` 导出（Module、Provider key、类型接口，内部 helper 不导出）。
-- 版本：`docs/design/DATE_BASED_VERSIONING.md` 规定日期版本 `YYYY.M.D`（不补零）、`versions.json` 为唯一版本源、所有依赖精确版本（禁止 `^` `~` `*` `latest`）、模板禁止 `file:`。**但当前代码尚未跟上该设计**：各包 `package.json` 仍是 `0.1.0` 和 `^0.1.0` 范围、`versions.json` 目前只含 `version: "2026.12.24"` + `external` 精确版本表、`scripts/version-sync.ts` 未实现；改动时别制造新的版本漂移。
-- 外部版本锁定看 `versions.json` 的 `external`（elysia `2.0.0-rc.7`、`@inferdi/inferdi` `7.0.1`、`better-auth` `1.7.31`、`@visulima/pail` `6.0.1`、`drizzle-orm` `0.44.7` 等）。
-- 改 public API、CLI 参数或模板机制后，同步更新 `docs/design/` 对应文档和 `docs/design/packages/core/PUBLIC_API_AUDIT.md`；文档里标着「尚未实施」的是计划而非现状。
+- 版本（现状，详见 `docs/design/DATE_BASED_VERSIONING.md`）：官方包统一用日期版本 `YYYY.M.D`（不补零，当前 `2026.12.24`），`versions.json` 的 `version` 与各包一致；**手工维护**，没有 `version-sync` / `version-check` 脚本（根 `package.json` 里这几个 script 指向不存在的 `scripts/*.ts`）。官方包间 `peerDependencies` 用精确日期版本、cli 的 `dependencies` 用 `workspace:*`；**第三方依赖保留范围版本**（`^` / `~` / `latest`）。模板里禁止 `file:` 依赖。
+- 外部包参考版本见 `versions.json` 的 `external`（elysia `2.0.0-rc.7`、`@inferdi/inferdi` `7.0.1`、`better-auth` `1.7.31`、`@visulima/pail` `6.0.1`、`drizzle-orm` `0.44.7` 等），但它不驱动各包 `package.json`。
+- npm 发布：组织 `elysia-stack`，scope `@elysia-stack`；`bun publish` 会使用根 `package.json` 的 `publishConfig.registry`（`https://registry.npmjs.org/`，上游源）与 `access: public`，因此先 `npm login --registry https://registry.npmjs.org/`。步骤见 `docs/design/DATE_BASED_VERSIONING.md` §7（先 core 后其余包，`tsconfig` 是 private 不发布）。
+- 改 public API、CLI 参数或模板机制后，同步更新 `docs/design/` 对应文档和 `docs/design/packages/core/PUBLIC_API_AUDIT.md`；文档里标着「设计稿 / 尚未实施」的是计划而非现状，与源码冲突时以源码为准。
 - visulima 生态优先：CLI 终端输出用 `@visulima/cerebro`、`@visulima/tabular`、`@visulima/spinner` 等，不要换回手写/commander。

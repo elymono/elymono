@@ -1,128 +1,89 @@
-# Package Version Strategy — 版本源、同步与检查
+# Package Version Strategy — 版本同步与检查（现状说明）
 
-> 状态：设计稿（Phase 10 Step 2），尚未实施。
+> 状态：已按 2026-12-28 的源码校准。旧的 `version-sync` / `version-check` 方案尚未实施，见 §5。
 > 版本号规则见 `DATE_BASED_VERSIONING.md`。
 
-## 1. 单一版本源
+## 1. 版本号怎么维护
 
-根目录 `versions.json`：
+**手工维护**。没有同步脚本，也没有生成文件。改版本时逐个改：
 
-```json
-{
-  "version": "2026.12.24"
-}
-```
+| 位置 | 内容 | 当前值 |
+|---|---|---|
+| `packages/core/package.json` | `version` | `2026.12.24` |
+| `packages/cli/package.json` | `version` | `2026.12.24` |
+| `packages/logger/package.json` | `version`；`peerDependencies["@elysia-stack/core"]` | `2026.12.24` |
+| `packages/auth/package.json` | `version`；`peerDependencies["@elysia-stack/core"]` | `2026.12.24` |
+| `packages/database/package.json` | `version`；`peerDependencies["@elysia-stack/core"]` | `2026.12.24` |
+| `packages/tsconfig/package.json` | `version`（`private: true`，不发布） | `2026.12.24` |
+| `versions.json` | `version` | `2026.12.24` |
 
-这是唯一人工维护版本号的地方。其他所有位置由脚本写入。
+CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读取 `packages/cli/package.json`，把 `name` / `version` 传给 Cerebro。`--version` 输出 `2026.12.24`。
 
-## 2. 版本落点
+`versions.json` 里的 `external` 是外部依赖的参考版本表（elysia、better-auth、@visulima/pail 等），**不驱动**各包 `package.json`；各包第三方依赖仍写范围版本（`^` / `~` / `latest`）。
 
-| 位置 | 写入内容 |
+## 2. 依赖规则
+
+| 关系 | 写法 |
 |---|---|
-| 各官方包 `package.json` | `version` |
-| `cli-elysia/package.json` | `version`；`dependencies["@elysia-stack/core"]` = 精确版本 |
-| `create-elysia-stack/package.json` | `version`；`dependencies["@elysia-stack/cli"]` = 精确版本 |
-| 各包的第三方 `dependencies` | 精确版本（从 `external` 读取） |
-| `cli-elysia/src/version.ts` | `export const VERSION = '<version>'` |
-| `template/api/package.json`、`template/fullstack/package.json` | 全部依赖的精确版本 |
+| 官方包 → `@elysia-stack/core`（peer） | 精确版本 `2026.12.24` |
+| 官方包 → `@elysia-stack/core`（cli 的 dependencies） | `workspace:*`（`bun publish` 时改写为实际版本） |
+| 官方包 → 第三方 | 范围版本，例如 `better-auth: "~1.7.31"`、`elysia: "2.0.0-rc.7"`、`@visulima/pail: "latest"` |
+| 模板 → 官方包 | 精确版本（模板在远程 `Elysia-Stack/templates` 仓库，不在本仓库内） |
+| 模板 | 禁止 `file:` 依赖 |
 
-`versions.json` 完整结构：
+## 3. Bun Workspace
 
-```json
-{
-  "version": "2026.12.24",
-  "external": {
-    "elysia": "2.0.0-rc.7",
-    "@inferdi/inferdi": "7.0.1",
-    "@inferdi/elysia2": "7.0.1",
-    "better-auth": "1.7.31",
-    "@visulima/pail": "6.0.1",
-    "drizzle-orm": "0.44.7",
-    "drizzle-kit": "0.30.0",
-    "@types/bun": "1.3.4",
-    "typescript": "5.9.3"
-  }
-}
-```
-
-`external` 中的精确值在实施时从 lockfile 确认。
-
-## 3. 脚本
-
-### 3.1 `scripts/version-sync.ts`
-
-读取 `versions.json`，写入 §2 的所有位置。幂等。
-
-```bash
-bun run version:sync
-```
-
-### 3.2 `scripts/version-check.ts`
-
-只读校验，不一致则非零退出。校验项：
-
-1. `version` 是合法 SemVer，符合 `YYYY.M.D`。
-2. §2 每个位置的当前值等于 `versions.json` 推导值。
-3. 所有官方包 `version` 相同且等于 `versions.json` 的 `version`。
-4. 模板 package.json 依赖字段中不出现 `file:`、`^`、`~`、`*`、`latest`。
-5. 官方包之间的依赖字段中不存在 `^` / `~`。
-
-```bash
-bun run version:check
-```
-
-## 4. 模板版本
-
-模板目录中的 `package.json` 包含真实版本号，由 `version-sync` 渲染。CLI 运行时不做版本逻辑，只复制文件和替换项目名。
-
-模板中不会出现 `file:` 依赖。
-
-## 5. 本地验证未发布包
-
-Phase 10 官方包未发布。验证脚本在生成后的临时项目里追加 `overrides` 指向本地目录：
-
-```json
-{
-  "overrides": {
-    "@elysia-stack/core": "file:/abs/path/core"
-  }
-}
-```
-
-`overrides` 只写入临时项目，模板文件本身不被修改。
-
-## 6. Bun Workspace
-
-根 `package.json` 声明 workspaces：
+根 `package.json` 声明：
 
 ```json
 {
   "name": "elysia-stack",
   "private": true,
-  "workspaces": ["core", "cli-elysia", "create-elysia-stack", "packages/*"]
+  "workspaces": ["packages/*"]
 }
 ```
 
-验证应用不进 workspace。
+- 只有 `packages/*` 进入 workspace；`tests/validation/*` 与 `examples/hello-world` 保持独立，用 `file:` 依赖本地包，用于端到端验证。
+- 根 `package.json` 的 `catalog` 只定义了 `@types/bun` 和 `typescript`，各包用 `"catalog:"` 引用，实际版本取自 `bun.lock`。
+- 根目录只有一份 `bun.lock`；各包依赖装在各自的 `node_modules` 下。
 
-**Workspace 迁移步骤：**
+## 4. 本地验证未发布包
 
-1. 创建根 `package.json`（如上）。
-2. 删除各包独立的 `bun.lock` 和 `node_modules`。
-3. 在根目录执行 `bun install`，生成统一的 `bun.lock`。
-4. 验证：`bun test` 全量通过、`bun x tsc --noEmit` 零错误。
-5. 确认验证应用未被纳入 workspace（其 `node_modules` 独立存在）。
-6. 确认 `npm pack --dry-run` 各包的输出不含 `file:` 引用。
+官方包尚未发布到 npm，验证应用/示例通过 `file:` 依赖本地目录：
 
-## 7. Git Tag
+```json
+{
+  "dependencies": {
+    "@elysia-stack/core": "file:../../../packages/core"
+  }
+}
+```
 
-每个发布打 annotated tag `vYYYY.M.D`。tag 指向通过 `version-check` 的提交。
+`tests/validation/ecosystem-validation-app/package.json`、`auth-validation-app`、`db-validation-app`、`examples/hello-world` 都是这种方式。生成项目的 type-check 测试（`packages/cli/tests/cli.test.ts`）会把生成的 `package.json` 里的 `@elysia-stack/core` 改写为 `file:` 再 `bun install`、`tsc --noEmit`。
 
-## 8. Phase 10 与 Phase 11 分工
+## 5. 尚未实施 / 旧方案遗留
 
-| 任务 | Phase |
+| 旧设计 | 现状 |
 |---|---|
-| `versions.json`、`version-sync`、`version-check` | 10 |
-| 模板渲染、CLI 创建体验、本地模式生成测试 | 10 |
-| Git 仓库初始化 | 10 |
-| npm 发布、registry 模式生成测试 | 11 |
+| `scripts/version-sync.ts`（`bun run version:sync`） | 不存在；根 `package.json` 的脚本指向 `scripts/version-sync.ts`，运行会失败 |
+| `scripts/version-check.ts`（`bun run version:check`） | 不存在；同上 |
+| `scripts/docs-check.ts`（`bun run docs:check`） | 不存在；同上 |
+| `scripts/verify-templates.ts`（`bun run verify:templates`） | 不存在；同上 |
+| `cli-elysia/src/version.ts` 生成文件 | 不需要了，运行时读 `package.json` |
+| workspace 含 `core`、`cli-elysia`、`create-elysia-stack` | 实际只有 `packages/*`；`create-elysia-stack` 包装包未创建 |
+| 各包精确第三方版本 | 已放弃，第三方依赖保留范围版本 |
+
+如果以后补上同步/检查脚本，按下表写入：各包 `version`；auth/database/logger 的 `peerDependencies["@elysia-stack/core"]`；`versions.json` 的 `version`。模板仓库里的 `package.json` 由模板仓库自己维护。
+
+## 6. Git Tag
+
+每个发布打 annotated tag `vYYYY.M.D`，如 `v2026.12.24`。
+
+## 7. Phase 10 / Phase 11 分工
+
+| 任务 | Phase | 状态 |
+|---|---|---|
+| `versions.json`、版本号手工统一 | 10 | 已完成（`2026.12.24`） |
+| 模板系统、CLI `create` 体验 | 10 | 已改为远程模板仓库方案，见 `CLI_TEMPLATE_DESIGN.md` |
+| Git 仓库初始化 | 10 | 已完成 |
+| npm 发布、registry 模式生成测试 | 11 | 待做，步骤见 `DATE_BASED_VERSIONING.md` §7 |

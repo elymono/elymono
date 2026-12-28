@@ -84,7 +84,7 @@ auth-validation-app/
 | Package | Version | Type | Purpose |
 |---------|---------|------|---------|
 | better-auth | ~1.7.31 | dependency | Auth engine |
-| @elysia-stack/core | ^0.1.0 | peerDependency | Module/Provider system |
+| @elysia-stack/core | 2026.12.24 | peerDependency | Module/Provider system |
 | elysia | >=2.0.0-rc.7 | peerDependency | HTTP framework |
 
 无其他新依赖引入。

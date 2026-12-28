@@ -275,7 +275,8 @@ describe('CLI help and version', () => {
       { cwd: CLI_DIR, stdio: ['pipe', 'pipe', 'pipe'] },
     )
     const stdout = await new Response(proc.stdout).text()
-    expect(stdout).toContain('0.1.0')
+    const pkg = JSON.parse(readFileSync(join(CLI_DIR, 'package.json'), 'utf-8')) as { version: string }
+    expect(stdout).toContain(pkg.version)
   })
 
   test('unknown command exits with error', async () => {

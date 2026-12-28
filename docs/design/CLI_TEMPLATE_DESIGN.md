@@ -1,7 +1,22 @@
 # CLI Template Design — 模板系统与创建体验
 
-> 状态：设计稿（Phase 10 Step 2），尚未实施。
-> 现有 CLI：`cli-elysia/`（`@elysia-stack/cli`）。本设计扩展它，不重写。
+> 状态：部分实施；与现状不一致处以 §0 为准（2026-12-28 校准）。
+> 现有 CLI：`packages/cli`（`@elysia-stack/cli`）。本设计扩展它，不重写。
+
+## 0. 现状（与后文设计稿的差异）
+
+后文是 Phase 10 Step 2 的设计稿，实施时有多处偏离，**以本节为准**：
+
+| 旧设计（后文） | 当前实现 |
+|---|---|
+| 模板在 `src/template/{api,fullstack}`，随 CLI 打包 | 模板在远程 Git 仓库 `https://github.com/Elysia-Stack/templates.git`（`src/templates/registry.ts`）。CLI 用 `git clone --depth 1` / `fetch` 同步到 `~/.cache/elysia-stack/templates`；可用 `ELYSIA_STACK_TEMPLATES_REPO`、`ELYSIA_STACK_TEMPLATES_BRANCH`、`ELYSIA_STACK_TEMPLATES_DIR` 覆盖。模板 id = 远程仓库中的目录名（当前只有 `api`），元数据读仓库根 `template.json` |
+| 两个模板：`api`、`fullstack` | 远程仓库当前只有 `api` |
+| CLI 零外部依赖、`process.argv` 手工解析 | 基于 `@visulima/cerebro`，`create` / `dev` / `build` / `start` / `list` / `version` 命令；输出用 `@visulima/tabular`、`@visulima/spinner`；命令 handler 懒加载 |
+| 版本号由 `version-sync` 生成 `src/version.ts` | `src/cli.ts` 运行时用 `Bun.file(new URL('../package.json', import.meta.url)).json()` 读取 `name` / `version` 传给 Cerebro |
+| `create` 支持交互式提问、`--yes` 默认模板 | 实际：`name` 必填；`--template` 缺省用 `api`；`--yes` 选项存在但无交互流程；非 TTY 不会提问 |
+| 模板依赖全部精确版本 | 模板仓库里的 `api/package.json` 用精确版本（`@elysia-stack/core: 2026.12.24` 等）；本仓库官方包的第三方依赖仍用范围版本 |
+
+其余（渲染跳过列表、只替换 `package.json` 与 `README.md` 的 `__PROJECT_NAME__`、模板禁止 `file:`、默认入口 `src/index.ts` 优先回退 `src/app.ts`、`--no-install`、安装失败退出码 2、渲染失败退出码 3）与实现一致。
 
 ## 1. 现状
 
@@ -264,7 +279,7 @@ npm 上 `create-elysia-stack` 与 `@elysia-stack` scope 当前均未被占用（
 | 用例 | 断言 |
 |---|---|
 | 模板注册表 | 两个模板，`dir` 存在，包含 `package.json`、`tsconfig.json`、`README.md`、`.env.example`、`.gitignore` |
-| 模板内容规则 | 无 `file:`、无 `any`、无 `require(`、依赖全部精确版本 |
+| 模板内容规则 | 无 `file:`、无 `any`、无 `require(`、官方包依赖为精确版本 |
 | 名称校验 | 合法 / 非法用例表 |
 | 渲染 | 隐藏文件被复制；`__PROJECT_NAME__` 被替换；其他文件逐字节不变；跳过列表生效 |
 | 目标目录 | 空目录可用；非空目录退出码 1 |

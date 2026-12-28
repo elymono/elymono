@@ -1,6 +1,6 @@
 {
   "name": "@elysia-stack/tsconfig",
-  "version": "0.1.0",
+  "version": "2026.12.24",
   "private": true,
   "files": ["base.json"]
 }
