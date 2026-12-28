@@ -15,7 +15,10 @@ const SKIP_PATTERNS = [
 ]
 
 /** Only these files get placeholder replacement */
-const REPLACE_FILES = new Set(['package.json', 'README.md'])
+const REPLACE_FILES = new Set(['package.json', 'README.md', 'layout.tsx', 'page.tsx'])
+
+/** Files treated as literal (no placeholder replacement) */
+const BINARY_EXTS = ['.png', '.jpg', '.jpeg', '.gif', '.ico', '.woff', '.woff2', '.ttf', '.zip']
 
 export interface RenderOptions {
   /** Source template directory (absolute) */
@@ -67,7 +70,7 @@ export function renderTemplate(options: RenderOptions): RenderResult {
       } else if (entry.isFile()) {
         const relPath = relative(templateDir, srcPath)
 
-        if (REPLACE_FILES.has(entry.name)) {
+        if (REPLACE_FILES.has(entry.name) && !BINARY_EXTS.some((ext) => entry.name.endsWith(ext))) {
           // Read, replace, write
           let content = readFileSync(srcPath, 'utf-8')
           content = content.replaceAll('__PROJECT_NAME__', projectName)

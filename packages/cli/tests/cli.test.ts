@@ -14,6 +14,8 @@ const CORE_DIR = resolve(CLI_DIR, '..', 'core')
 const TEMPLATES_DIR = process.env.ELYSIA_STACK_TEMPLATES_DIR
   ? resolve(process.env.ELYSIA_STACK_TEMPLATES_DIR)
   : resolve(process.env.XDG_CACHE_HOME ?? resolve(process.env.HOME ?? process.cwd(), '.cache'), 'elysia-stack', 'templates')
+const BASE_TEMPLATE_DIR = join(TEMPLATES_DIR, 'templates', 'base')
+const API_APP_DIR = join(BASE_TEMPLATE_DIR, 'apps', 'api')
 const TEST_DIR_BASE = '/tmp/elysia-stack-cli-test'
 let testCounter = 0
 
@@ -38,8 +40,8 @@ afterEach(() => {
 // ─── Template Registry Tests ────────────────────────────────
 
 describe('template registry', () => {
-  test('api template directory exists and contains required files', () => {
-    const apiDir = join(TEMPLATES_DIR, 'api')
+  test('base template directory exists and contains required files', () => {
+    const apiDir = API_APP_DIR
     expect(existsSync(apiDir)).toBe(true)
     expect(existsSync(join(apiDir, 'package.json'))).toBe(true)
     expect(existsSync(join(apiDir, 'tsconfig.json'))).toBe(true)
@@ -56,7 +58,7 @@ describe('template registry', () => {
   })
 
   test('template package.json uses exact versions (no ^, ~, latest)', () => {
-    const pkgContent = readFileSync(join(TEMPLATES_DIR, 'api/package.json'), 'utf-8')
+    const pkgContent = readFileSync(join(BASE_TEMPLATE_DIR, 'package.json'), 'utf-8')
     expect(pkgContent).not.toContain('"^')
     expect(pkgContent).not.toContain('"~')
     expect(pkgContent).not.toContain('"latest"')
@@ -78,7 +80,7 @@ describe('template registry', () => {
         }
       }
     }
-    walk(join(TEMPLATES_DIR, 'api'))
+    walk(BASE_TEMPLATE_DIR)
   })
 
   test('template source files use ESM imports only (no require)', () => {
@@ -93,7 +95,7 @@ describe('template registry', () => {
         }
       }
     }
-    walk(join(TEMPLATES_DIR, 'api'))
+    walk(BASE_TEMPLATE_DIR)
   })
 })
 
@@ -110,14 +112,14 @@ describe('create command', () => {
     expect(exitCode).toBe(0)
 
     expect(existsSync(join(dir, 'package.json'))).toBe(true)
-    expect(existsSync(join(dir, 'tsconfig.json'))).toBe(true)
-    expect(existsSync(join(dir, '.env.example'))).toBe(true)
+    expect(existsSync(join(dir, 'tsconfig.base.json'))).toBe(true)
     expect(existsSync(join(dir, '.gitignore'))).toBe(true)
-    expect(existsSync(join(dir, 'src/app.ts'))).toBe(true)
-    expect(existsSync(join(dir, 'src/modules/hello/index.ts'))).toBe(true)
-    expect(existsSync(join(dir, 'config/default.ts'))).toBe(true)
-    expect(existsSync(join(dir, 'config/development.ts'))).toBe(true)
-    expect(existsSync(join(dir, 'config/production.ts'))).toBe(true)
+    expect(existsSync(join(dir, 'apps/api/src/app.ts'))).toBe(true)
+    expect(existsSync(join(dir, 'apps/api/src/modules/hello/index.ts'))).toBe(true)
+    expect(existsSync(join(dir, 'apps/api/config/default.ts'))).toBe(true)
+    expect(existsSync(join(dir, 'apps/web/src'))).toBe(true)
+    expect(existsSync(join(dir, 'packages/db/package.json'))).toBe(true)
+    expect(existsSync(join(dir, 'deploy/compose.yaml'))).toBe(true)
   })
 
   test('replaces __PROJECT_NAME__ in package.json', async () => {
@@ -147,7 +149,7 @@ describe('create command', () => {
     )
     await proc.exited
 
-    const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf-8')) as {
+    const pkg = JSON.parse(readFileSync(join(dir, 'apps/api/package.json'), 'utf-8')) as {
       type: string
       private: boolean
       dependencies: Record<string, string>
@@ -171,7 +173,8 @@ describe('create command', () => {
     )
     await proc.exited
 
-    expect(existsSync(join(dir, '.env.example'))).toBe(true)
+    expect(existsSync(join(dir, 'apps/api/.env.example'))).toBe(true)
+    expect(existsSync(join(dir, 'apps/api/.gitignore'))).toBe(true)
     expect(existsSync(join(dir, '.gitignore'))).toBe(true)
   })
 
@@ -183,8 +186,8 @@ describe('create command', () => {
     )
     await proc.exited
 
-    expect(existsSync(join(dir, 'src/modules/hello/index.ts'))).toBe(true)
-    expect(existsSync(join(dir, 'config/default.ts'))).toBe(true)
+    expect(existsSync(join(dir, 'apps/api/src/modules/hello/index.ts'))).toBe(true)
+    expect(existsSync(join(dir, 'apps/api/config/default.ts'))).toBe(true)
   })
 
   test('fails when directory already exists and is non-empty', async () => {
@@ -241,10 +244,10 @@ describe('create command', () => {
     expect(exitCode).toBe(1)
   })
 
-  test('--template api works explicitly', async () => {
+  test('--template base works explicitly', async () => {
     const dir = getTestDir()
     const proc = Bun.spawn(
-      ['bun', 'src/cli.ts', 'create', dir, '--template', 'api', '--no-install'],
+      ['bun', 'src/cli.ts', 'create', dir, '--template', 'base', '--no-install'],
       { cwd: CLI_DIR, stdio: ['pipe', 'pipe', 'pipe'] },
     )
     const exitCode = await proc.exited
@@ -303,8 +306,8 @@ describe('generated project type-checks', () => {
     const createExit = await createProc.exited
     expect(createExit).toBe(0)
 
-    // Link core for local resolution
-    const pkgPath = join(dir, 'package.json')
+    // Link core for local resolution (core lives in apps/api/package.json)
+    const pkgPath = join(dir, 'apps/api/package.json')
     let pkgContent = readFileSync(pkgPath, 'utf-8')
     const pkg = JSON.parse(pkgContent) as { dependencies: Record<string, string> }
     const coreVersion = pkg.dependencies['@elysia-stack/core']!

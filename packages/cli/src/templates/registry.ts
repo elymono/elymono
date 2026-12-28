@@ -6,11 +6,16 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 /** Official templates repository (override with ELYSIA_STACK_TEMPLATES_REPO). */
+const DEFAULT_TEMPLATES_REPO = 'https://github.com/Elysia-Stack/templates.git'
+
 export const TEMPLATES_REPO =
-  process.env.ELYSIA_STACK_TEMPLATES_REPO ?? 'https://github.com/Elysia-Stack/templates.git'
+  process.env.ELYSIA_STACK_TEMPLATES_REPO ?? DEFAULT_TEMPLATES_REPO
 
 export const TEMPLATES_BRANCH =
   process.env.ELYSIA_STACK_TEMPLATES_BRANCH ?? 'main'
+
+/** Root index file of the templates repository. */
+export const TEMPLATES_INDEX = 'elysia.stack.json'
 
 export type TemplateId = string
 
@@ -30,9 +35,11 @@ interface TemplateMeta {
   description?: string
   defaultProjectName?: string
   notes?: string[]
+  /** Template directory relative to the repository root */
+  dir?: string
 }
 
-interface TemplateIndex {
+export interface TemplateIndex {
   templates?: Record<string, TemplateMeta>
 }
 
@@ -49,8 +56,7 @@ export function templatesCacheDir(): string {
 
 /**
  * Clone or update the templates repository into the cache directory.
- * Returns the path to the templates root: the clone's `templates/` dir when the
- * repository nests templates there, otherwise the clone root (one directory per template).
+ * Returns the path to the repository root.
  */
 export function syncTemplatesRepo(): string {
   const repoDir = templatesCacheDir()
@@ -66,7 +72,9 @@ export function syncTemplatesRepo(): string {
         `Failed to clone templates repository ${TEMPLATES_REPO}: ${stderr || 'git clone failed'}`,
       )
     }
-  } else {
+  } else if (TEMPLATES_REPO === DEFAULT_TEMPLATES_REPO) {
+    // Only refresh when tracking the official remote repository. A cache that
+    // points at a local directory (or another repo) is used as-is.
     const result = Bun.spawnSync(
       ['git', '-C', repoDir, 'fetch', '--depth', '1', 'origin', TEMPLATES_BRANCH],
       { stdout: 'pipe', stderr: 'pipe' },
@@ -80,12 +88,12 @@ export function syncTemplatesRepo(): string {
     // A failed fetch is non-fatal: fall back to the cached copy.
   }
 
-  const nested = join(repoDir, 'templates')
-  return existsSync(nested) && readdirSync(nested).length > 0 ? nested : repoDir
+  return repoDir
 }
 
-function readTemplateIndex(root: string): TemplateIndex {
-  const indexPath = join(root, 'template.json')
+/** Read `elysia.stack.json` from the repository root. */
+export function readTemplateIndex(root: string): TemplateIndex {
+  const indexPath = join(root, TEMPLATES_INDEX)
   if (!existsSync(indexPath)) return {}
   try {
     return JSON.parse(readFileSync(indexPath, 'utf-8')) as TemplateIndex
@@ -95,22 +103,21 @@ function readTemplateIndex(root: string): TemplateIndex {
 }
 
 /**
- * Describe every template directory found in the repository.
- * The `id` is the directory name; optional metadata comes from the repo root's
- * `template.json` (`{ "templates": { "<id>": { name, description, notes } } }`).
+ * Describe every template declared in `elysia.stack.json`.
+ * Each entry points at its directory via `dir` (relative to the repo root,
+ * default `templates/<id>`).
  */
 export function listTemplates(): TemplateDefinition[] {
   const root = syncTemplatesRepo()
   const index = readTemplateIndex(root)
   const definitions: TemplateDefinition[] = []
 
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue
-    const dir = join(root, entry.name)
-    const meta = index.templates?.[entry.name] ?? {}
+  for (const [id, meta] of Object.entries(index.templates ?? {})) {
+    const dir = resolve(root, meta.dir ?? join('templates', id))
+    if (!existsSync(dir)) continue
     definitions.push({
-      id: entry.name,
-      name: meta.name ?? entry.name,
+      id,
+      name: meta.name ?? id,
       description: meta.description ?? '',
       defaultProjectName: meta.defaultProjectName ?? 'my-app',
       dir,
@@ -126,7 +133,7 @@ export function findTemplate(id: string, templates = listTemplates()): TemplateD
 }
 
 export function getDefaultTemplate(templates = listTemplates()): TemplateDefinition {
-  const template = templates.find((t) => t.id === 'api') ?? templates[0]
+  const template = templates.find((t) => t.id === 'base') ?? templates[0]
   if (!template) {
     throw new Error(`No templates found in ${TEMPLATES_REPO}`)
   }
