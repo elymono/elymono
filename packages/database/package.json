@@ -1,6 +1,6 @@
 {
-  "name": "@elysia-stack/database",
-  "version": "0.1.1+2026.12.28",
+  "name": "@elymono/database",
+  "version": "0.1.0+2026.12.28",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -9,10 +9,10 @@
     "typecheck": "bun x tsc --noEmit"
   },
   "peerDependencies": {
-    "@elysia-stack/core": "^0.1.0"
+    "@elymono/core": "^0.1.0"
   },
   "devDependencies": {
-    "@elysia-stack/core": "workspace:*",
+    "@elymono/core": "workspace:*",
     "@types/bun": "catalog:",
     "typescript": "catalog:"
   }

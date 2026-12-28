@@ -3,11 +3,11 @@
 // ============================================================
 
 import { describe, test, expect, beforeAll, afterAll } from 'bun:test'
-import { defineApp, defineModule, AppState } from '@elysia-stack/core'
-import type { AppModule } from '@elysia-stack/core'
-import { createLoggerModule } from '@elysia-stack/logger'
-import { createAuthModule, createAuthPlugin, AUTH_INSTANCE_KEY } from '@elysia-stack/auth'
-import type { AuthInstance } from '@elysia-stack/auth'
+import { defineApp, defineModule, AppState } from '@elymono/core'
+import type { AppModule } from '@elymono/core'
+import { createLoggerModule } from '@elymono/logger'
+import { createAuthModule, createAuthPlugin, AUTH_INSTANCE_KEY } from '@elymono/auth'
+import type { AuthInstance } from '@elymono/auth'
 import { Elysia, type AnyElysia } from 'elysia'
 import { betterAuth } from 'better-auth'
 import { Database } from 'bun:sqlite'

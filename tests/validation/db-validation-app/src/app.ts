@@ -1,8 +1,8 @@
 // src/app.ts — DB validation app with Logger + Database
-import { defineApp } from '@elysia-stack/core'
+import { defineApp } from '@elymono/core'
 import { t } from 'elysia'
-import { createDatabaseModule } from '@elysia-stack/database'
-import { createLoggerModule } from '@elysia-stack/logger'
+import { createDatabaseModule } from '@elymono/database'
+import { createLoggerModule } from '@elymono/logger'
 import { UserModule } from './modules/user.js'
 
 const LoggerModule = createLoggerModule({

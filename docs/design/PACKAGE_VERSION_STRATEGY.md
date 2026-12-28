@@ -11,9 +11,9 @@
 |---|---|---|
 | `packages/core/package.json` | `version` | `0.1.0+2026.12.28` |
 | `packages/cli/package.json` | `version` | `0.1.0+2026.12.28` |
-| `packages/logger/package.json` | `version`；`peerDependencies["@elysia-stack/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
-| `packages/auth/package.json` | `version`；`peerDependencies["@elysia-stack/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
-| `packages/database/package.json` | `version`；`peerDependencies["@elysia-stack/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
+| `packages/logger/package.json` | `version`；`peerDependencies["@elymono/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
+| `packages/auth/package.json` | `version`；`peerDependencies["@elymono/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
+| `packages/database/package.json` | `version`；`peerDependencies["@elymono/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
 | `packages/tsconfig/package.json` | `version`（`private: true`，不发布） | `0.1.0+2026.12.28` |
 | `versions.json` | `version` | `0.1.0+2026.12.28` |
 
@@ -28,10 +28,10 @@ CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读�
 
 | 关系 | 写法 |
 |---|---|
-| 官方包 → `@elysia-stack/core`（peer） | 范围 `^0.1.0` |
-| 官方包 → `@elysia-stack/core`（cli 的 dependencies） | `workspace:*`（`bun publish` 时改写为实际版本） |
+| 官方包 → `@elymono/core`（peer） | 范围 `^0.1.0` |
+| 官方包 → `@elymono/core`（cli 的 dependencies） | `workspace:*`（`bun publish` 时改写为实际版本） |
 | 官方包 → 第三方 | 范围版本，例如 `better-auth: "~1.7.31"`、`elysia: "2.0.0-rc.7"`、`@visulima/pail: "latest"` |
-| 模板 → 官方包 | 范围 `^0.1.0`（模板在远程 `Elysia-Stack/templates` 仓库，不在本仓库内） |
+| 模板 → 官方包 | 范围 `^0.1.0`（模板在远程 `Elymono/templates` 仓库，不在本仓库内） |
 | 模板 | 禁止 `file:` 依赖 |
 
 ## 3. Bun Workspace
@@ -40,7 +40,7 @@ CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读�
 
 ```json
 {
-  "name": "elysia-stack",
+  "name": "elymono",
   "private": true,
   "workspaces": ["packages/*"]
 }
@@ -57,12 +57,12 @@ CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读�
 ```json
 {
   "dependencies": {
-    "@elysia-stack/core": "file:../../../packages/core"
+    "@elymono/core": "file:../../../packages/core"
   }
 }
 ```
 
-`tests/validation/ecosystem-validation-app/package.json`、`auth-validation-app`、`db-validation-app`、`examples/hello-world` 都是这种方式。生成项目的 type-check 测试（`packages/cli/tests/cli.test.ts`）会把生成的 `package.json` 里的 `@elysia-stack/core` 改写为 `file:` 再 `bun install`、`tsc --noEmit`。
+`tests/validation/ecosystem-validation-app/package.json`、`auth-validation-app`、`db-validation-app`、`examples/hello-world` 都是这种方式。生成项目的 type-check 测试（`packages/cli/tests/cli.test.ts`）会把生成的 `package.json` 里的 `@elymono/core` 改写为 `file:` 再 `bun install`、`tsc --noEmit`。
 
 ## 5. 尚未实施 / 旧方案遗留
 
@@ -73,10 +73,10 @@ CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读�
 | `scripts/docs-check.ts`（`bun run docs:check`） | 不存在；根 `package.json` 仍指向它 |
 | `scripts/verify-templates.ts`（`bun run verify:templates`） | 不存在；根 `package.json` 仍指向它 |
 | `cli-elysia/src/version.ts` 生成文件 | 不需要了，运行时读 `package.json` |
-| workspace 含 `core`、`cli-elysia`、`create-elysia-stack` | 实际只有 `packages/*`；`create-elysia-stack` 包装包未创建 |
+| workspace 含 `core`、`cli-elysia`、`elymono` | 实际只有 `packages/*`；`elymono` 包装包未创建 |
 | 各包精确第三方版本 | 已放弃，第三方依赖保留范围版本 |
 
-如果以后补上同步/检查脚本，按下表写入：各包 `version`；auth/database/logger 的 `peerDependencies["@elysia-stack/core"]`；`versions.json` 的 `version`。模板仓库里的 `package.json` 由模板仓库自己维护。
+如果以后补上同步/检查脚本，按下表写入：各包 `version`；auth/database/logger 的 `peerDependencies["@elymono/core"]`；`versions.json` 的 `version`。模板仓库里的 `package.json` 由模板仓库自己维护。
 
 ## 6. Git Tag
 

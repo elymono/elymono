@@ -1,6 +1,6 @@
 // src/modules/user.ts — User module with routes and DI
 import { Elysia } from 'elysia'
-import { defineModule, defineProvider } from '@elysia-stack/core'
+import { defineModule, defineProvider } from '@elymono/core'
 import { DB_CONNECTION_KEY } from './database.js'
 
 interface UserService {

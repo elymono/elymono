@@ -3,8 +3,8 @@
 > 状态：历史设计快照（Phase 10 Step 2），已被后续实施部分取代；**以现状为准**。
 > 校准（2026-12-28）：版本已改为 SemVer + 日期 build metadata（`0.1.0+2026.12.28`），由 `scripts/version-bump.ts` 维护，`scripts/publish.ts` 发布；`version-check.ts` 未实现；
 > 官方包之间 `peerDependencies` 用精确版本，第三方依赖沿用范围版本（`^` / `~` / `latest`），D4 已废弃；
-> 模板改放在远程仓库 `Elysia-Stack/templates`，由 CLI clone 到 `~/.cache/elysia-stack/templates`（目前只有 `api`），D7 的仓库内 `template/` 未采用；
-> CLI 改用 `@visulima/cerebro` 等 visulima 终端库，不再是零依赖手写 argv；`create-elysia-stack` 包装包（D8）尚未创建。
+> 模板改放在远程仓库 `Elymono/templates`，由 CLI clone 到 `~/.cache/elymono/templates`（目前只有 `api`），D7 的仓库内 `template/` 未采用；
+> CLI 改用 `@visulima/cerebro` 等 visulima 终端库，不再是零依赖手写 argv；`elymono` 包装包（D8）尚未创建。
 > 细节见 `DATE_BASED_VERSIONING.md`、`PACKAGE_VERSION_STRATEGY.md`、`CLI_TEMPLATE_DESIGN.md` §0。
 
 ## 1. 交付物
@@ -29,7 +29,7 @@
 | D5 | 版本源 | 根目录 `versions.json` + 同步/检查脚本 | 单一来源，零依赖 |
 | D6 | 模板版本 | 模板 manifest 由脚本渲染成真实版本号，CLI 运行时不做版本逻辑 | CLI 不需要联网 |
 | D7 | 模板系统 | 真实文件模板 `template/api`、`template/fullstack` | 结束字符串内联 |
-| D8 | `bun create` 入口 | 新增 `create-elysia-stack` 转发包 | `bun create elysia-stack` 解析到 `create-elysia-stack` |
+| D8 | `bun create` 入口 | 新增 `elymono` 转发包 | `bun create elymono` 解析到 `elymono` |
 | D9 | 自动安装 | `create` 默认执行 `bun install`，失败退出码 2 | 目标体验是 `cd && bun dev` |
 | D10 | 非交互 | `name` + `--template` 或 `--yes`；非 TTY 缺参报错 | CI 场景必须显式 |
 | D11 | 目录冲突 | 非空目录报错，不提供 `--force` | 不做破坏性操作 |
@@ -56,8 +56,8 @@
 | Bun `overrides` + `file:` + 未发布版本号 | `bun install`、运行时导入、`tsc --noEmit` 均成功（Bun 1.5.0） | 临时工程 |
 | `bun create <template> [dest]` | 等价于 `bunx create-<template>` | `bun create --help`、Bun 文档 |
 | `npm publish` 的 tag | 不指定 `--tag` 时把该版本设为 `latest` | npm 文档 |
-| registry 现状 | `@elysia-stack/core`、`@elysia-stack/cli`、`create-elysia-stack`、`elysia-stack` 均 404；`@elysia-stack` scope 未被占用 | registry 查询 |
-| Elysia-Stack 的 Git 状态 | 不是 Git 仓库；`core`、`cli-elysia`、`packages/*` 无 `.git` | `git rev-parse`、`fd` |
+| registry 现状 | `@elymono/core`、`@elymono/create-stack`、`elymono`、`elymono` 均 404；`@elymono` scope 未被占用 | registry 查询 |
+| Elymono 的 Git 状态 | 不是 Git 仓库；`core`、`cli-elysia`、`packages/*` 无 `.git` | `git rev-parse`、`fd` |
 | `defineApp({ config })`（不传 `configOptions`） | 可用，配置生效；`port: 0` 时 Elysia 分配随机端口 | 运行时探针 |
 | `useFactory` | 收到 resolver `{ get, has }` | 运行时探针 |
 | `useAsyncFactory` | 收到按 `deps` 顺序解析后的值 | 运行时探针 |
@@ -71,7 +71,7 @@
 
 | # | 问题 | 确认结果 |
 |---|---|---|
-| Q1 | Elysia-Stack 没有 Git 仓库，tag 规则无法落地 | **方案 A**：在 `/home/pori/Projects/elysia-stack` 执行 `git init`，`.gitignore` 排除全部 MoroJS 目录；目录布局不变，不移动 `core/` |
+| Q1 | Elymono 没有 Git 仓库，tag 规则无法落地 | **方案 A**：在 `/home/pori/Projects/elysia-stack` 执行 `git init`，`.gitignore` 排除全部 MoroJS 目录；目录布局不变，不移动 `core/` |
 | Q2 | Auth 单实例 | **加 `instance` 只读属性**：`createAuthModule()` 返回值增加只读 `instance`；不改 Core、不改 `AppModule` 接口 |
 | Q3 | CLI 默认入口 | **`src/index.ts` 优先**，回退 `src/app.ts` |
 | Q4 | 根 workspace | **新增根 `package.json` + Bun workspaces**；官方包进 workspace，验证应用保持独立 |
@@ -83,7 +83,7 @@
 | Q5 | `versions.json` 中首个 `release` 取值 | 实施当天的 UTC 日期（`2026.12.24`）。仅用于本地渲染，不发布 |
 | Q6 | 无参数 `create` 在非 TTY 下的行为 | 报错并提示 `--template` / `--yes` |
 | Q7 | 生成测试脚本的位置 | `scripts/verify-templates.ts`，`bun run verify:templates` |
-| Q8 | `create-elysia-stack` 包装包的目录 | 仓库根目录 `create-elysia-stack/` |
+| Q8 | `elymono` 包装包的目录 | 仓库根目录 `elymono/` |
 
 ## 5. Step 3 实施计划
 
@@ -91,11 +91,11 @@
 
 | # | 任务 | 产出 | 验收 |
 |---|---|---|---|
-| T1 | 仓库前置 | `git init`、`.gitignore`（排除 MoroJS 目录） | `git status` 只显示 Elysia-Stack 路径 |
+| T1 | 仓库前置 | `git init`、`.gitignore`（排除 MoroJS 目录） | `git status` 只显示 Elymono 路径 |
 | T2 | 版本基础设施 | `versions.json`、`scripts/version-sync.ts`、`scripts/version-check.ts`、`cli-elysia/src/version.ts` | `bun run version:check` 通过；重复 sync 无 diff |
 | T3 | Auth 单实例 | `packages/auth` 的 `AuthModule` 类型与 `instance` 属性 | 现有 14 个 auth 测试全通过；无 `any` |
 | T4 | 模板 | `cli-elysia/template/api`、`cli-elysia/template/fullstack` | `version-check` 通过；模板内无 `file:` |
-| T5 | CLI | `src/templates/*`、`create.ts` 重写、`utils/entry.ts`、`create-elysia-stack/` 包装包 | 单元测试通过；`dev`/`build`/`start` 回归通过 |
+| T5 | CLI | `src/templates/*`、`create.ts` 重写、`utils/entry.ts`、`elymono/` 包装包 | 单元测试通过；`dev`/`build`/`start` 回归通过 |
 | T6 | 文档 | `docs/` 32 页、`docs/examples`、`scripts/docs-check.ts` | `bun run docs:check` 通过 |
 | T7 | 生成测试 | `scripts/verify-templates.ts`（本地模式） | 两个模板的全部检查项通过 |
 | T8 | 报告 | `PHASE_10_REPORT.md`、最终版 `TEMPLATE_ARCHITECTURE.md` | 报告中的数字均来自实际运行输出 |
@@ -123,7 +123,7 @@
 
 | # | 检查 | 方法 |
 |---|---|---|
-| 1 | CLI 创建项目 | `elysia-stack create <name> --template api --no-install` |
+| 1 | CLI 创建项目 | `elymono create <name> --template api --no-install` |
 | 2 | 目录结构 | 断言文件清单 |
 | 3 | 项目名替换 | `package.json` 的 `name`；无残留 `__PROJECT_NAME__` |
 | 4 | 安装依赖 | 本地模式加 `overrides` 后 `bun install` |
@@ -173,7 +173,7 @@
 
 Phase 10 完成时：
 
-1. `bun create elysia-stack`（本地等价命令）能生成两个模板。
+1. `bun create elymono`（本地等价命令）能生成两个模板。
 2. 生成的 API Starter 在 `bun install` 后 `bun dev` 直接可用，`/health` 返回 200。
 3. 生成的 Fullstack Backend 完成注册、登录、CRUD 与数据隔离，迁移在 listen 之前完成。
 4. 两个模板的 `bun build` / `bun start` 均正常。
@@ -190,8 +190,8 @@ Phase 10 完成时：
 | R2 | `Bun.prompt`、TypeScript bin 在 `bunx` 下的行为未实测 | T5 验证；不成立则改用 `node:readline` 或把包装包 bin 改为 `.js` |
 | R3 | `resolve()` helper 与 Elysia 上下文类型可能不结构兼容 | 集中一处 `as unknown as DiContext`；禁止 `any` |
 | R4 | 迁移在模块创建之前执行，依赖 `getMigrations` 可在 Better Auth 实例创建前调用 | Phase 8/9 已在模块 `onInit` 中验证过该 API；模板改为入口调用，生成测试第 5、6 项覆盖 |
-| R5 | `@elysia-stack` scope 未被占用是当前状态，发布时可能已变化 | Phase 11 发布前重新查询 |
+| R5 | `@elymono` scope 未被占用是当前状态，发布时可能已变化 | Phase 11 发布前重新查询 |
 | R6 | Git 仓库未建立，tag 与 release notes 无法落地 | Q1 确认后 T1 处理 |
 | R7 | CLI 生成 `.env` 并写入密钥 | 文件权限设为 `0o600`；输出提示；`.env` 已被 `.gitignore` 忽略 |
-| R8 | 现有 hello 模板的 `build` / `start` 脚本依赖未声明的 CLI | 新模板把 `@elysia-stack/cli` 列为 devDependency；旧项目不在 Phase 10 修复范围 |
+| R8 | 现有 hello 模板的 `build` / `start` 脚本依赖未声明的 CLI | 新模板把 `@elymono/create-stack` 列为 devDependency；旧项目不在 Phase 10 修复范围 |
 | R9 | 模板与文档同时改动，工作量大 | T4 与 T6 可并行；文档中的模板引用通过 `file=` 自动跟随 |

@@ -1,5 +1,5 @@
 // ============================================================
-// Stack file (elysia.stack.json) + module registry helpers
+// Stack file (elymono.stack.json) + module registry helpers
 // ============================================================
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ export interface StackFile {
   registries: Record<string, string>
 }
 
-export const STACK_FILE = 'elysia.stack.json'
+export const STACK_FILE = 'elymono.stack.json'
 
 export function stackFilePath(root: string): string {
   return join(root, STACK_FILE)

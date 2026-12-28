@@ -1,5 +1,5 @@
 // ============================================================
-// @elysia-stack/database — Tests
+// @elymono/database — Tests
 // ============================================================
 
 import { describe, test, expect } from 'bun:test'

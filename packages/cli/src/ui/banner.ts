@@ -5,10 +5,10 @@
 import { boxen } from '@visulima/boxen'
 import { bold, cyan, dim, green, red, yellow } from '@visulima/colorize'
 
-export const BIN_NAME = 'create-elysia-stack'
+export const BIN_NAME = 'elymono'
 
 export function banner(version?: string): string {
-  const title = bold(cyan('⚡ Elysia-Stack'))
+  const title = bold(cyan('⚡ Elymono'))
   const subtitle = dim(`${BIN_NAME}${version ? ` v${version}` : ''}`)
   return boxen(`${title}\n${subtitle}`, {
     padding: { top: 0, bottom: 0, left: 1, right: 1 },

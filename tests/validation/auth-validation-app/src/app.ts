@@ -2,9 +2,9 @@
 // Auth Validation App — Real Bun + Elysia + SQLite verification
 // ============================================================
 
-import { defineApp, defineModule } from '@elysia-stack/core'
-import { createLoggerModule } from '@elysia-stack/logger'
-import { createAuthModule, createAuthPlugin, AUTH_INSTANCE_KEY } from '@elysia-stack/auth'
+import { defineApp, defineModule } from '@elymono/core'
+import { createLoggerModule } from '@elymono/logger'
+import { createAuthModule, createAuthPlugin, AUTH_INSTANCE_KEY } from '@elymono/auth'
 import { Elysia } from 'elysia'
 import { Database } from 'bun:sqlite'
 import { unlinkSync } from 'fs'

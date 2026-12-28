@@ -15,7 +15,7 @@
 
 ## 实现
 
-### @elysia-stack/logger
+### @elymono/logger
 
 | 指标 | 结果 |
 |------|------|

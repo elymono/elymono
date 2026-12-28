@@ -2,7 +2,7 @@
 
 ## 概述
 
-`@elysia-stack/database` 是 Elysia-Stack 的第一个官方生态包，提供数据存储抽象和 Provider。
+`@elymono/database` 是 Elymono 的第一个官方生态包，提供数据存储抽象和 Provider。
 
 ## 设计决策
 
@@ -49,7 +49,7 @@ Provider key 常量：`'database.store'`。其他模块通过此 key 引用 Data
 
 ```typescript
 // app.ts
-import { createDatabaseModule } from '@elysia-stack/database'
+import { createDatabaseModule } from '@elymono/database'
 
 const DatabaseModule = createDatabaseModule({ driver: 'memory' })
 
@@ -60,8 +60,8 @@ const app = defineApp({
 
 ```typescript
 // user module
-import { DATA_STORE_KEY } from '@elysia-stack/database'
-import type { DataStore } from '@elysia-stack/database'
+import { DATA_STORE_KEY } from '@elymono/database'
+import type { DataStore } from '@elymono/database'
 
 defineProvider({
   key: 'user.service',

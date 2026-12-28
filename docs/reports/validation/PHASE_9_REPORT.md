@@ -10,7 +10,7 @@
 
 | File | Description |
 |------|-------------|
-| `ecosystem-validation-app/package.json` | Dependencies: drizzle-orm, drizzle-kit, better-auth, elysia-stack packages |
+| `ecosystem-validation-app/package.json` | Dependencies: drizzle-orm, drizzle-kit, better-auth, elymono packages |
 | `ecosystem-validation-app/tsconfig.json` | TypeScript config |
 | `ecosystem-validation-app/drizzle.config.ts` | Drizzle Kit configuration |
 | `ecosystem-validation-app/drizzle/0000_magenta_ezekiel.sql` | Generated migration |
@@ -151,7 +151,7 @@ Source any count:               0 ✅
 
 1. **测试中的双 Auth Instance**：PostsModule 需要 auth reference 用于 createAuthPlugin。当前在测试和应用入口中创建了第二个 betterAuth() 实例。生产环境建议重构为从 container 获取或通过 module imports 传递。
 
-2. **@elysia-stack/database 的定位**：仍然是纯内存 KV Store。如果未来需要 SQL driver，建议作为独立增强而非修改现有 API。
+2. **@elymono/database 的定位**：仍然是纯内存 KV Store。如果未来需要 SQL driver，建议作为独立增强而非修改现有 API。
 
 3. **CLI 模板**：未更新以包含 Drizzle/Auth/Logger。开发者需手动添加这些依赖。
 

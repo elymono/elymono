@@ -9,7 +9,7 @@
 |---|---|
 | 开发者照文档能完成创建、开发、迁移、认证、构建 | 每条路径都有可运行的示例 |
 | 文档与真实 API 一致 | 示例是真实文件，由检查脚本校验 |
-| 说清 Elysia-Stack 增加了什么 | 每个概念页有「边界」小节 |
+| 说清 Elymono 增加了什么 | 每个概念页有「边界」小节 |
 | 不引入文档工具链 | 纯 Markdown + 一个 Bun 检查脚本 |
 
 ## 2. 位置与结构
@@ -73,8 +73,8 @@ docs/
 
 | 页面 | 要点 | 代码来源 |
 |---|---|---|
-| introduction | Elysia-Stack 是什么、解决什么问题、与 Elysia / InferDI / Better Auth / Drizzle 的关系 | 无 |
-| installation | Bun 版本要求、`bun create elysia-stack`、已有项目手动安装 | 命令 |
+| introduction | Elymono 是什么、解决什么问题、与 Elysia / InferDI / Better Auth / Drizzle 的关系 | 无 |
+| installation | Bun 版本要求、`bun create elymono`、已有项目手动安装 | 命令 |
 | first-app | 从创建到 `GET /health` 返回 200 的完整过程 | 模板 api |
 | project-structure | 两个模板的目录说明，每个文件的职责 | 模板 |
 | development | `bun dev`、热重载、配置环境切换、日志级别 | 命令 |
@@ -97,14 +97,14 @@ docs/
 |---|---|
 | Elysia | 路由、宏、插件、TypeBox 校验、`.mount()` |
 | InferDI | 容器、作用域、生命周期 |
-| **Elysia-Stack** | Application 生命周期与回滚、Module 依赖排序、Provider 声明、配置加载、日志与认证模块 |
+| **Elymono** | Application 生命周期与回滚、Module 依赖排序、Provider 声明、配置加载、日志与认证模块 |
 
 ### 3.3 Integrations
 
 | 页面 | 要点 | 代码来源 |
 |---|---|---|
 | logger | `createLoggerModule` 选项、`useLogger`、请求日志、排除路由 | 模板 api |
-| database | `@elysia-stack/database` 的内存 KV `DataStore`、适用场景、与 SQL 的关系 | 包源码 |
+| database | `@elymono/database` 的内存 KV `DataStore`、适用场景、与 SQL 的关系 | 包源码 |
 | better-auth | `createAuthModule`、`AuthModule.instance`、`createAuthPlugin`、`{ auth: true }` 宏、options 透传、密钥要求 | 模板 fullstack |
 | drizzle-orm | 共享 SQLite 连接、schema 组织、repository 写法、所有权 | 模板 fullstack |
 | migration | 两套迁移的分工、执行顺序、`db:generate` / `db:migrate`、生产 Job、失败处理 | 模板 fullstack |
@@ -113,7 +113,7 @@ docs/
 
 | 页面 | 要点 | 代码来源 |
 |---|---|---|
-| installation | `bun create elysia-stack`、全局安装、项目内 devDependency | 命令 |
+| installation | `bun create elymono`、全局安装、项目内 devDependency | 命令 |
 | create | 参数、模板、交互与非交互、退出码、目录规则 | 命令 |
 | dev | 参数、默认入口、热重载 | 命令 |
 | build | 参数、`--compile`、产物 | 命令 |
@@ -144,7 +144,7 @@ docs/
 | 规则 | 说明 |
 |---|---|
 | 只用当前 Public API | 出现废弃 API 即视为文档缺陷 |
-| 不把 InferDI 内部 API 写成 Elysia-Stack API | 文档只描述 `defineApp` / `defineModule` / `defineProvider` / `ctx.di.scope` |
+| 不把 InferDI 内部 API 写成 Elymono API | 文档只描述 `defineApp` / `defineModule` / `defineProvider` / `ctx.di.scope` |
 | 不把 Better Auth 内部实现包装成 Stack 能力 | Stack 只提供模块接线、迁移编排、auth guard 宏；其余明确指向 Better Auth 官方文档 |
 | 不复制 Elysia 文档 | 涉及 Elysia 细节时给链接，不重复正文 |
 | 解释 Stack 自己增加了什么 | 见 §3.2「边界」 |

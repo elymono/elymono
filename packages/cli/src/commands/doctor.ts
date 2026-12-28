@@ -17,14 +17,14 @@ async function handler({ logger }: Toolbox): Promise<void> {
 
   const projectRoot = findProjectRoot()
   if (!projectRoot) {
-    logger.error(fail('No Elysia-Stack project found.'))
+    logger.error(fail('No Elymono project found.'))
     process.exit(1)
   }
 
   const checks: Array<[string, boolean, string]> = []
 
-  const hasStackFile = existsSync(resolve(projectRoot, 'elysia.stack.json'))
-  checks.push(['stack file', hasStackFile, hasStackFile ? 'elysia.stack.json present' : 'elysia.stack.json missing'])
+  const hasStackFile = existsSync(resolve(projectRoot, 'elymono.stack.json'))
+  checks.push(['stack file', hasStackFile, hasStackFile ? 'elymono.stack.json present' : 'elymono.stack.json missing'])
 
   const stack = readStackFile(projectRoot)
   if (stack) {

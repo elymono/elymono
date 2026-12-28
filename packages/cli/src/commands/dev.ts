@@ -23,7 +23,7 @@ function resolveApiEntry(projectRoot: string): string | undefined {
 async function handler({ argument, logger }: Toolbox): Promise<void> {
   const projectRoot = findProjectRoot()
   if (!projectRoot) {
-    logger.error(fail('No Elysia-Stack project found.'))
+    logger.error(fail('No Elymono project found.'))
     logger.error("Make sure you're in a project directory with package.json.")
     process.exit(1)
   }
@@ -35,7 +35,7 @@ async function handler({ argument, logger }: Toolbox): Promise<void> {
     logger.error(fail('No entry point found.'))
     logger.error(`Looked for: ${API_ENTRIES.join(', ')}, ${DEFAULT_ENTRIES.join(', ')}`)
     logger.error('Or specify one explicitly:')
-    logger.error('  create-elysia-stack dev src/main.ts')
+    logger.error('  elymono dev src/main.ts')
     process.exit(1)
   }
 

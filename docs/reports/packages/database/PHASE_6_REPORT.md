@@ -27,7 +27,7 @@
 
 建立了统一的官方包约定：
 
-- 命名：`@elysia-stack/<name>`
+- 命名：`@elymono/<name>`
 - Core 作为 peerDependency
 - TypeScript 源码直接消费（不构建）
 - Module/Provider 定义规范
@@ -38,7 +38,7 @@
 
 ## 第三阶段：Database 官方包
 
-### @elysia-stack/database
+### @elymono/database
 
 | 指标 | 结果 |
 |------|------|
@@ -61,7 +61,7 @@
 创建了 `db-validation-app`：
 
 1. ✅ CLI 创建项目
-2. ✅ 安装 `@elysia-stack/database`
+2. ✅ 安装 `@elymono/database`
 3. ✅ `createDatabaseModule({ seed })` 注册
 4. ✅ UserModule 通过 `DATA_STORE_KEY` 注入
 5. ✅ CRUD 5 个端点全部验证通过
@@ -115,4 +115,4 @@ Total:          79 pass ✅
 
 ## 核心成果
 
-**Elysia-Stack 拥有稳定的公共契约（19 个导出），并通过统一规范成功扩展了第一个官方生态包（@elysia-stack/database）。**
+**Elymono 拥有稳定的公共契约（19 个导出），并通过统一规范成功扩展了第一个官方生态包（@elymono/database）。**

@@ -1,11 +1,11 @@
 // ============================================================
-// @elysia-stack/logger — Logger Module powered by @visulima/pail
+// @elymono/logger — Logger Module powered by @visulima/pail
 // ============================================================
 
 import { createPail, type Pail } from '@visulima/pail'
 import { pailPlugin, useLogger as pailUseLogger } from '@visulima/pail/middleware/elysia'
-import { defineModule, defineProvider } from '@elysia-stack/core'
-import type { AppModule } from '@elysia-stack/core'
+import { defineModule, defineProvider } from '@elymono/core'
+import type { AppModule } from '@elymono/core'
 
 // ─── Types ──────────────────────────────────────────────────
 
@@ -79,7 +79,7 @@ function createLoggerInstance(config: LoggerConfig): Pail {
  *
  * @example
  * ```typescript
- * import { createLoggerModule } from '@elysia-stack/logger'
+ * import { createLoggerModule } from '@elymono/logger'
  *
  * const LoggerModule = createLoggerModule({
  *   level: 'debug',

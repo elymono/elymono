@@ -37,7 +37,7 @@ async function handler({ argument, logger }: Toolbox): Promise<void> {
   const projectRoot = findProjectRoot()
 
   if (!projectRoot) {
-    logger.error('No Elysia-Stack project found.')
+    logger.error('No Elymono project found.')
     logger.error("Make sure you're in a project directory with package.json.")
     process.exit(1)
   }
@@ -54,8 +54,8 @@ async function handler({ argument, logger }: Toolbox): Promise<void> {
     const output = findBuildOutput(projectRoot)
     if (!output) {
       logger.error('No build output found in dist/.')
-      logger.error('Run "elysia-stack build" first, or specify an entry point:')
-      logger.error('  elysia-stack start src/index.ts')
+      logger.error('Run "elymono build" first, or specify an entry point:')
+      logger.error('  elymono start src/index.ts')
       process.exit(1)
     }
     runTarget = output.path
@@ -67,8 +67,8 @@ async function handler({ argument, logger }: Toolbox): Promise<void> {
     process.exit(1)
   }
 
-  logger.log('[elysia-stack] Starting production server...')
-  logger.log(`[elysia-stack] Target: ${isCompiled ? 'compiled binary' : 'bundled JS'}`)
+  logger.log('[elymono] Starting production server...')
+  logger.log(`[elymono] Target: ${isCompiled ? 'compiled binary' : 'bundled JS'}`)
   logger.log('')
 
   const cmd = isCompiled ? runTarget : 'bun'

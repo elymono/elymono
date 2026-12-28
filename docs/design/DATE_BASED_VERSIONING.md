@@ -1,4 +1,4 @@
-# Date-Based Versioning — Elysia-Stack 版本管理规范
+# Date-Based Versioning — Elymono 版本管理规范
 
 > 状态：已实施（2026-12-28 更新，以当前源码为准）。
 > 与旧设计稿的主要差异见 §9。
@@ -28,23 +28,23 @@ bun run publish:packages          # 按 core → logger → auth → database �
 所有官方包使用同一个日期版本。当前仓库中的 `version` 均为 `2026.12.24`：
 
 ```text
-@elysia-stack/core       2026.12.24
-@elysia-stack/cli        2026.12.24
-@elysia-stack/logger     2026.12.24
-@elysia-stack/auth       2026.12.24
-@elysia-stack/database   2026.12.24
-@elysia-stack/tsconfig   2026.12.24   （private，不发布）
+@elymono/core       2026.12.24
+@elymono/create-stack        2026.12.24
+@elymono/logger     2026.12.24
+@elymono/auth       2026.12.24
+@elymono/database   2026.12.24
+@elymono/tsconfig   2026.12.24   （private，不发布）
 ```
 
-对外发布的是前 5 个包，同一版本号一起发。`@elysia-stack/tsconfig` 是仓库内部共用的 tsconfig 基线，`private: true`，不发布。
+对外发布的是前 5 个包，同一版本号一起发。`@elymono/tsconfig` 是仓库内部共用的 tsconfig 基线，`private: true`，不发布。
 
 ## 3. 版本号落在哪里
 
 | 位置 | 值 | 说明 |
 |---|---|---|
 | 各官方包 `package.json` 的 `version` | `2026.12.24` | 目前手工同步，没有 `version-sync` 脚本 |
-| `package.json` 的 `peerDependencies["@elysia-stack/core"]`（auth / database / logger） | `2026.12.24` | 精确版本 |
-| `package.json` 的 `dependencies["@elysia-stack/core"]`（cli） | `workspace:*` | Bun workspace 协议，发布时由 `bun publish` 自动改写为实际版本 |
+| `package.json` 的 `peerDependencies["@elymono/core"]`（auth / database / logger） | `2026.12.24` | 精确版本 |
+| `package.json` 的 `dependencies["@elymono/core"]`（cli） | `workspace:*` | Bun workspace 协议，发布时由 `bun publish` 自动改写为实际版本 |
 | `versions.json` | `{"version": "2026.12.24", "external": {...}}` | `version` 与各包一致；`external` 记录外部依赖的参考版本 |
 | CLI 的版本输出 | 运行时读取 `packages/cli/package.json` | `Bun.file(new URL('../package.json', import.meta.url)).json()`，没有硬编码 |
 
@@ -71,10 +71,10 @@ bun run publish:packages          # 按 core → logger → auth → database �
 
 | 位置 | 规则 | 现状 |
 |---|---|---|
-| 官方包之间的 `peerDependencies` | 精确版本 | auth / database / logger 写 `"@elysia-stack/core": "2026.12.24"` |
+| 官方包之间的 `peerDependencies` | 精确版本 | auth / database / logger 写 `"@elymono/core": "2026.12.24"` |
 | 官方包之间的 `dependencies`（cli） | `workspace:*` | 发布时由 `bun publish` 替换成实际版本 |
 | 官方包对第三方 | 范围版本 | `^` / `~` / `latest` 均可，例如 `better-auth: "~1.7.31"`、`@visulima/pail: "latest"`、`typebox: "^1.4.12"` |
-| 模板的依赖 | 精确版本（设计目标） | 模板在远程 `Elysia-Stack/templates` 仓库，当前 `api/package.json` 用 `"@elysia-stack/core": "2026.12.24"` 等精确值 |
+| 模板的依赖 | 精确版本（设计目标） | 模板在远程 `Elymono/templates` 仓库，当前 `api/package.json` 用 `"@elymono/core": "2026.12.24"` 等精确值 |
 | 模板 | 禁止 `file:` 依赖 | CLI 渲染前会检查，命中则退出码 3 |
 
 **旧稿「所有依赖禁止 `^`、`~`、`*`、`latest`」已废弃**：第三方依赖使用范围版本是当前约定，不要求精确锁定。
@@ -87,21 +87,21 @@ bun run publish:packages          # 按 core → logger → auth → database �
 
 以 UTC 为准。版本号由 `date -u +%Y.%-m.%-d` 得出。
 
-## 7. npm 发布（`@elysia-stack` scope）
+## 7. npm 发布（`@elymono` scope）
 
-scope 组织是 **`elysia-stack`**（npm 上 `@elysia-stack` 对应组织 `elysia-stack`）。首次发布前确认（或创建）该组织并完成登录：
+scope 组织是 **`elymono`**（npm 上 `@elymono` 对应组织 `elymono`）。首次发布前确认（或创建）该组织并完成登录：
 
 ```bash
-npm login                                  # 登录 npm 账号（需已加入 elysia-stack 组织）
-npm org ls elysia-stack                    # 确认账号在组织内、有 publish 权限
-npm access list packages elysia-stack      # 查看组织下已有包
+npm login                                  # 登录 npm 账号（需已加入 elymono 组织）
+npm org ls elymono                    # 确认账号在组织内、有 publish 权限
+npm access list packages elymono      # 查看组织下已有包
 ```
 
 **前置条件（当前仓库尚未做）**
 
 - 未登录/未配置 `~/.npmrc`（`//registry.npmjs.org/:_authToken=...`）。
 - 首次发布的包在 scope 下默认是私有，需要在各包 `package.json` 加 `"publishConfig": { "access": "public" }`，或在发布时加 `--access public`。
-- `elysia-stack` 无参数时依赖远程模板仓库 `Elysia-Stack/templates`，不影响发布本身，但模板里的 `__PROJECT_NAME__` 占位符和版本号要先在模板仓库里定稿。
+- `elymono` 无参数时依赖远程模板仓库 `Elymono/templates`，不影响发布本身，但模板里的 `__PROJECT_NAME__` 占位符和版本号要先在模板仓库里定稿。
 
 **发布前**
 
@@ -124,20 +124,20 @@ cd packages/database && bun publish --access public
 
 `bun publish` 会把 `workspace:*` 改写为实际版本（cli 对 core 的依赖），并把 `publishConfig.access` 应用到 tarball。也可以先在包目录 `bun pm pack --dry-run` 检查 tarball 内容，确认不含测试与无关文件。
 
-`packages/tsconfig` 是 `private: true`，**不要发布**；`create-elysia-stack` 包装包尚未实现，暂不发布。
+`packages/tsconfig` 是 `private: true`，**不要发布**；`elymono` 包装包尚未实现，暂不发布。
 
 **发布后验证**
 
 ```bash
-npm view @elysia-stack/core version           # 应为 2026.12.24
-npm view @elysia-stack/cli bin               # 确认 bin 指向 src/cli.ts
-mkdir /tmp/try && cd /tmp/try && bunx @elysia-stack/cli --version
+npm view @elymono/core version           # 应为 2026.12.24
+npm view @elymono/create-stack bin               # 确认 bin 指向 src/cli.ts
+mkdir /tmp/try && cd /tmp/try && bunx @elymono/create-stack --version
 ```
 
 **回滚/重发**
 
 - 已发布的版本号不可复用：改完后用新的日期版本重发（如当天的 `2026.12.28`）。
-- 发错包可用 `npm unpublish @elysia-stack/<name>@<version>`（72 小时内，且没有下游依赖时）。
+- 发错包可用 `npm unpublish @elymono/<name>@<version>`（72 小时内，且没有下游依赖时）。
 
 ## 8. 不在当前范围内
 
@@ -156,5 +156,5 @@ mkdir /tmp/try && cd /tmp/try && bunx @elysia-stack/cli --version
 | `scripts/version-sync.ts`、`version-check.ts` 自动同步 | `scripts/` 为空，版本号手工改；`package.json` 里的 `version:sync` / `version:check` 脚本目前指向不存在的文件 |
 | CLI 的 `src/version.ts` 由脚本生成 | CLI 运行时读 `packages/cli/package.json`，无生成文件 |
 | 所有依赖精确版本，禁止 `^` / `~` / `latest` | 仅官方包间 `peerDependencies` 精确；第三方依赖沿用范围版本 |
-| 包清单含 `create-elysia-stack` | 包装包尚未创建；另有 `@elysia-stack/tsconfig`（private） |
-| 模板在仓库内 `template/api`、`template/fullstack` | 模板在远程仓库 `Elysia-Stack/templates`，CLI 负责 clone/更新到缓存 |
+| 包清单含 `elymono` | 包装包尚未创建；另有 `@elymono/tsconfig`（private） |
+| 模板在仓库内 `template/api`、`template/fullstack` | 模板在远程仓库 `Elymono/templates`，CLI 负责 clone/更新到缓存 |

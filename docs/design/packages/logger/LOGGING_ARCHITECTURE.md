@@ -2,14 +2,14 @@
 
 ## 概述
 
-`@elysia-stack/logger` 提供统一的日志 API，底层使用 `@visulima/pail` 作为日志引擎。
+`@elymono/logger` 提供统一的日志 API，底层使用 `@visulima/pail` 作为日志引擎。
 
 ## 职责划分
 
 | 层 | 职责 | 实现 |
 |---|------|------|
 | Pail | 日志输出、级别、格式化、Wide Events、Scoped Logger、AsyncLocalStorage | `@visulima/pail` |
-| Elysia-Stack Logger | Module 集成、Provider 注入、Configuration、开发者 API | `@elysia-stack/logger` |
+| Elymono Logger | Module 集成、Provider 注入、Configuration、开发者 API | `@elymono/logger` |
 | 业务代码 | 使用 Logger/useLogger 记录业务日志 | 应用模块 |
 
 ## API 表面

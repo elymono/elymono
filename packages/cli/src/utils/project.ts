@@ -7,15 +7,15 @@ import { dirname, resolve } from 'node:path'
 
 /**
  * Find the project root by looking for a package.json with an
- * @elysia-stack dependency or an elysia-stack* name, or an
- * elysia.stack.json file. Searches from cwd upward.
+ * @elymono dependency or an elymono* name, or an
+ * elymono.stack.json file. Searches from cwd upward.
  */
 export function findProjectRoot(startDir?: string): string | null {
   let dir = startDir ?? process.cwd()
 
   // Walk up at most 10 levels
   for (let i = 0; i < 10; i++) {
-    if (existsSync(resolve(dir, 'elysia.stack.json'))) return dir
+    if (existsSync(resolve(dir, 'elymono.stack.json'))) return dir
 
     const pkgPath = resolve(dir, 'package.json')
     if (existsSync(pkgPath)) {
@@ -27,9 +27,9 @@ export function findProjectRoot(startDir?: string): string | null {
         }
 
         const hasElysia =
-          Boolean(pkg.dependencies?.['@elysia-stack/core']) ||
-          Boolean(pkg.devDependencies?.['@elysia-stack/cli']) ||
-          pkg.name?.startsWith('elysia-stack') === true
+          Boolean(pkg.dependencies?.['@elymono/core']) ||
+          Boolean(pkg.devDependencies?.['@elymono/create-stack']) ||
+          pkg.name?.startsWith('elymono') === true
 
         if (hasElysia) return dir
       } catch {

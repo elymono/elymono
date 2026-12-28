@@ -18,7 +18,7 @@
 
 ## 实现
 
-### @elysia-stack/auth
+### @elymono/auth
 
 | 指标 | 结果 |
 |------|------|

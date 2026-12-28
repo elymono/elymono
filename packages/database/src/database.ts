@@ -1,9 +1,9 @@
 // ============================================================
-// @elysia-stack/database — DataStore abstraction + Provider
+// @elymono/database — DataStore abstraction + Provider
 // ============================================================
 
-import { defineModule, defineProvider } from '@elysia-stack/core'
-import type { AppModule, ProviderDef } from '@elysia-stack/core'
+import { defineModule, defineProvider } from '@elymono/core'
+import type { AppModule, ProviderDef } from '@elymono/core'
 
 // ─── DataStore Interface ────────────────────────────────────
 
@@ -83,7 +83,7 @@ export interface DatabaseConfig {
  *
  * @example
  * ```typescript
- * import { createDatabaseModule } from '@elysia-stack/database'
+ * import { createDatabaseModule } from '@elymono/database'
  *
  * const DatabaseModule = createDatabaseModule({
  *   driver: 'memory',

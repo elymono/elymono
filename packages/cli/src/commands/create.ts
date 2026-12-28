@@ -1,5 +1,5 @@
 // ============================================================
-// create command — scaffold a new Elysia-Stack project
+// create command — scaffold a new Elymono project
 // ============================================================
 
 import { existsSync, readdirSync, writeFileSync } from 'node:fs'
@@ -126,10 +126,10 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
     database,
     modules,
     providers: DEFAULT_PROVIDERS[database]!,
-    registries: { default: 'https://elysia-stack.dev/r' },
+    registries: { default: 'https://elymono.dev/r' },
   }
   writeStackFile(targetDir, stackFile)
-  logger.log(ok(`Wrote ${cyan('elysia.stack.json')}`))
+  logger.log(ok(`Wrote ${cyan('elymono.stack.json')}`))
 
   // Create placeholder modules directories for declared modules
   for (const mod of modules) {

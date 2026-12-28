@@ -2,10 +2,10 @@
 // Posts Module — CRUD with Auth Guard + Drizzle
 // ============================================================
 
-import { defineModule, defineProvider } from '@elysia-stack/core'
-import type { AppModule } from '@elysia-stack/core'
-import { createAuthPlugin } from '@elysia-stack/auth'
-import type { AuthInstance } from '@elysia-stack/auth'
+import { defineModule, defineProvider } from '@elymono/core'
+import type { AppModule } from '@elymono/core'
+import { createAuthPlugin } from '@elymono/auth'
+import type { AuthInstance } from '@elymono/auth'
 import { Elysia, t } from 'elysia'
 import { eq, and, desc } from 'drizzle-orm'
 import { posts } from '../../database/schema/index'

@@ -3,7 +3,7 @@
 > 状态：设计稿（Phase 10 Step 2），未完全实施；与现状的差异见本节下方。
 > 第一版只提供两个模板：API Starter 与 Fullstack Backend。不增加第三个。
 
-**与现状的差异（2026-12-28 校准）**：模板不在本仓库，而在远程仓库 `https://github.com/Elysia-Stack/templates.git`，根索引为 `elysia.stack.json`（模板目录由 `templates.<id>.dir` 指定），CLI 首次使用时 clone 到 `~/.cache/elysia-stack/templates`；目前只有 `base` 模板（`templates/base/`，含 `apps/api`、`apps/web`、`packages/{db,ui}`、`deploy/`），`fullstack` 模板尚未建立。模板 `package.json` 中官方依赖用 `^0.1.0` 范围，第三方依赖保留精确版本。§2.6 提到的旧 `template/` 目录与本仓库无关。
+**与现状的差异（2026-12-28 校准）**：模板不在本仓库，而在远程仓库 `https://github.com/elymono/templates.git`，根索引为 `elymono.stack.json`（模板目录由 `templates.<id>.dir` 指定），CLI 首次使用时 clone 到 `~/.cache/elymono/templates`；目前只有 `base` 模板（`templates/base/`，含 `apps/api`、`apps/web`、`packages/{db,ui}`、`deploy/`），`fullstack` 模板尚未建立。模板 `package.json` 中官方依赖用 `^0.1.0` 范围，第三方依赖保留精确版本。§2.6 提到的旧 `template/` 目录与本仓库无关。
 
 ## 1. 设计原则
 
@@ -93,14 +93,14 @@ export function resolve<T>(ctx: DiContext, key: string): T {
 
 | 脚本 | 命令 |
 |---|---|
-| `dev` | `elysia-stack dev` |
-| `build` | `elysia-stack build` |
-| `start` | `elysia-stack start` |
+| `dev` | `elymono dev` |
+| `build` | `elymono build` |
+| `start` | `elymono start` |
 | `typecheck` | `bun x tsc --noEmit` |
 
-`@elysia-stack/cli` 作为 devDependency 精确版本安装，因此 `bun dev`、`bun build`、`bun start` 在 `bun install` 后直接可用。
+`@elymono/create-stack` 作为 devDependency 精确版本安装，因此 `bun dev`、`bun build`、`bun start` 在 `bun install` 后直接可用。
 
-当前 hello 模板的 `build` / `start` 脚本调用 `elysia-stack`，但模板没有把 CLI 列为依赖 —— 这是现有缺陷，Phase 10 必须修正。
+当前 hello 模板的 `build` / `start` 脚本调用 `elymono`，但模板没有把 CLI 列为依赖 —— 这是现有缺陷，Phase 10 必须修正。
 
 ---
 
@@ -148,8 +148,8 @@ my-api/
 
 ```ts
 // src/modules/health/index.ts
-import { defineModule, defineProvider } from '@elysia-stack/core'
-import type { AppModule } from '@elysia-stack/core'
+import { defineModule, defineProvider } from '@elymono/core'
+import type { AppModule } from '@elymono/core'
 import { createHealthRoutes } from './routes.js'
 
 export const HEALTH_SERVICE_KEY = 'health.service'
@@ -184,7 +184,7 @@ export const HealthModule: AppModule = defineModule({
 ```ts
 // src/modules/health/routes.ts
 import { Elysia } from 'elysia'
-import { useLogger } from '@elysia-stack/logger'
+import { useLogger } from '@elymono/logger'
 import { resolve } from '../../shared/di.js'
 import { HEALTH_SERVICE_KEY, type HealthService } from './index.js'
 
@@ -204,8 +204,8 @@ export function createHealthRoutes() {
 
 | dependencies | devDependencies |
 |---|---|
-| `@elysia-stack/core` | `@elysia-stack/cli` |
-| `@elysia-stack/logger` | `@types/bun` |
+| `@elymono/core` | `@elymono/create-stack` |
+| `@elymono/logger` | `@types/bun` |
 | `elysia` | `typescript` |
 
 全部精确版本。InferDI 由 Core 传递依赖提供，模板不直接依赖它，也不直接使用 InferDI API。
@@ -348,7 +348,7 @@ export async function runMigrations(input: RunMigrationsInput): Promise<void> {
 
 现状：`createAuthModule()` 内部调用 `betterAuth()` 创建实例并注册为 provider，但不向调用方暴露。Phase 9 因此在入口又创建了第二个实例（审计已标记为遗留问题）。
 
-设计：**为 `@elysia-stack/auth` 增加一个只读属性**，把模块已经拥有的实例暴露出来。这是加法式变更，不改变 `AppModule` 接口，不影响现有调用方：
+设计：**为 `@elymono/auth` 增加一个只读属性**，把模块已经拥有的实例暴露出来。这是加法式变更，不改变 `AppModule` 接口，不影响现有调用方：
 
 ```ts
 // packages/auth/src/auth.ts（拟变更）
@@ -388,7 +388,7 @@ return defineApp({
 
 - 实例由 `createAuthModule` 创建一次，HTTP handler（`.mount(authInstance.handler)`）与业务 auth guard（`createAuthPlugin(AuthModule.instance)`）使用同一个。
 - 每次调用 `createAppAuthModule()` 产生独立实例，多 Application 天然隔离，无全局状态。
-- 这是 `@elysia-stack/auth` 的改动（不是 Core）。**已确认。**
+- 这是 `@elymono/auth` 的改动（不是 Core）。**已确认。**
 
 ### 4.5 认证 Schema 与业务 Schema 分离
 
@@ -500,9 +500,9 @@ export default { log: { level: 'info' }, database: { migrateOnStart: false } }
 
 | dependencies | devDependencies |
 |---|---|
-| `@elysia-stack/core` | `@elysia-stack/cli` |
-| `@elysia-stack/logger` | `drizzle-kit` |
-| `@elysia-stack/auth` | `@types/bun` |
+| `@elymono/core` | `@elymono/create-stack` |
+| `@elymono/logger` | `drizzle-kit` |
+| `@elymono/auth` | `@types/bun` |
 | `elysia` | `typescript` |
 | `better-auth` | |
 | `drizzle-orm` | |
@@ -513,9 +513,9 @@ export default { log: { level: 'info' }, database: { migrateOnStart: false } }
 
 | 脚本 | 命令 |
 |---|---|
-| `dev` | `elysia-stack dev` |
-| `build` | `elysia-stack build` |
-| `start` | `elysia-stack start` |
+| `dev` | `elymono dev` |
+| `build` | `elymono build` |
+| `start` | `elymono start` |
 | `typecheck` | `bun x tsc --noEmit` |
 | `db:generate` | `drizzle-kit generate` |
 | `db:migrate` | `bun src/database/migrate-cli.ts` |

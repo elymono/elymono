@@ -2,13 +2,13 @@
 
 ## 概述
 
-Phase 9 将 Drizzle ORM 集成到 Elysia-Stack 生态中，与 Better Auth 共享同一个 SQLite 连接，构建完整的业务应用。
+Phase 9 将 Drizzle ORM 集成到 Elymono 生态中，与 Better Auth 共享同一个 SQLite 连接，构建完整的业务应用。
 
 ## 架构决策
 
-### 1. 不修改 @elysia-stack/database
+### 1. 不修改 @elymono/database
 
-`@elysia-stack/database` 是纯内存 KV Store（DataStore 接口），与 SQL/ORM 正交。强行合并会破坏现有 API。
+`@elymono/database` 是纯内存 KV Store（DataStore 接口），与 SQL/ORM 正交。强行合并会破坏现有 API。
 
 Drizzle 集成直接在验证应用中实现，通过 InferDI Provider 注入。
 
@@ -105,9 +105,9 @@ Better Auth 内部管理 user/session/account/verification 表。
 | drizzle-orm | ^0.44.0 | dependency | ORM |
 | drizzle-kit | ^0.30.0 | devDependency | Migration generation |
 | better-auth | ~1.7.31 | dependency | Auth engine |
-| @elysia-stack/core | file:../core | dependency | Framework |
-| @elysia-stack/logger | file:../packages/logger | dependency | Logging |
-| @elysia-stack/auth | file:../packages/auth | dependency | Auth integration |
+| @elymono/core | file:../core | dependency | Framework |
+| @elymono/logger | file:../packages/logger | dependency | Logging |
+| @elymono/auth | file:../packages/auth | dependency | Auth integration |
 | elysia | 2.0.0-rc.7 | dependency | HTTP framework |
 
 ## 已知限制

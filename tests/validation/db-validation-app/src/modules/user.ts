@@ -1,8 +1,8 @@
-// src/modules/user.ts — User CRUD using @elysia-stack/database
+// src/modules/user.ts — User CRUD using @elymono/database
 import { Elysia } from 'elysia'
-import { defineModule, defineProvider } from '@elysia-stack/core'
-import { DATA_STORE_KEY } from '@elysia-stack/database'
-import type { DataStore } from '@elysia-stack/database'
+import { defineModule, defineProvider } from '@elymono/core'
+import { DATA_STORE_KEY } from '@elymono/database'
+import type { DataStore } from '@elymono/database'
 
 // ─── Types ──────────────────────────────────────────────────
 

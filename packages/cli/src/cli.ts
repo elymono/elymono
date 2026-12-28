@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // ============================================================
-// create-elysia-stack CLI — create, add, remove, deploy
+// elymono CLI — create, add, remove, deploy
 // ============================================================
 
 import { Cerebro } from '@visulima/cerebro'
@@ -11,7 +11,7 @@ import { banner } from './ui/banner.js'
 
 const pkg = await Bun.file(new URL('../package.json', import.meta.url)).json() as { name: string; version: string }
 
-const cli = new Cerebro('create-elysia-stack', {
+const cli = new Cerebro('elymono', {
   packageName: pkg.name,
   packageVersion: pkg.version,
 })
@@ -20,7 +20,7 @@ cli.addCommand(versionCommand)
 
 cli.addCommand({
   name: 'create',
-  description: 'Create a new Elysia-Stack project',
+  description: 'Create a new Elymono project',
   argument: {
     name: 'name',
     type: String,

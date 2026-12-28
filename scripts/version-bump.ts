@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dir, '..')
-const SCOPE = '@elysia-stack'
+const SCOPE = '@elymono'
 /** 发布时按依赖顺序 */
 const PUBLISH_ORDER = ['core', 'logger', 'auth', 'database', 'cli']
 /** private 包不发布，但版本号跟着走 */

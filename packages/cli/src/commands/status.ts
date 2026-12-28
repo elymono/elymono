@@ -13,7 +13,7 @@ async function handler({ logger }: Toolbox): Promise<void> {
   const version = (await Bun.file(new URL('../../package.json', import.meta.url)).json() as { version?: string }).version ?? ''
   const projectRoot = findProjectRoot()
   if (!projectRoot) {
-    logger.error(fail('No Elysia-Stack project found.'))
+    logger.error(fail('No Elymono project found.'))
     process.exit(1)
   }
 
@@ -23,7 +23,7 @@ async function handler({ logger }: Toolbox): Promise<void> {
   const stack = readStackFile(projectRoot)
   if (!stack) {
     logger.log(`Project root: ${projectRoot}`)
-    logger.log('No elysia.stack.json found — this project has no stack selection yet.')
+    logger.log('No elymono.stack.json found — this project has no stack selection yet.')
     return
   }
 

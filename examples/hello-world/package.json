@@ -1,5 +1,5 @@
 {
-  "name": "elysia-stack-hello-world",
+  "name": "elymono-hello-world",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -9,7 +9,7 @@
     "typecheck": "bun x tsc --noEmit"
   },
   "dependencies": {
-    "@elysia-stack/core": "file:../../packages/core",
+    "@elymono/core": "file:../../packages/core",
     "@inferdi/inferdi": "^7.0.1",
     "@inferdi/elysia2": "^7.0.1",
     "elysia": "2.0.0-rc.7"

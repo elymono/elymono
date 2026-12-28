@@ -4,7 +4,7 @@
 
 ### 1. Auth Instance 创建时机
 
-**问题：** Elysia-Stack 的 module lifecycle 中，`routes()` 在 `onInit()` 之前执行。但 Better Auth instance 需要在 routes() 中用于 `.mount(auth.handler)`。
+**问题：** Elymono 的 module lifecycle 中，`routes()` 在 `onInit()` 之前执行。但 Better Auth instance 需要在 routes() 中用于 `.mount(auth.handler)`。
 
 **解决方案：** 在 `createAuthModule()` 函数体内同步创建 Better Auth instance（eager creation）。`betterAuth()` 是同步函数，不启动服务器，只配置内部状态。
 
@@ -84,7 +84,7 @@ auth-validation-app/
 | Package | Version | Type | Purpose |
 |---------|---------|------|---------|
 | better-auth | ~1.7.31 | dependency | Auth engine |
-| @elysia-stack/core | ^0.1.0 | peerDependency | Module/Provider system |
+| @elymono/core | ^0.1.0 | peerDependency | Module/Provider system |
 | elysia | >=2.0.0-rc.7 | peerDependency | HTTP framework |
 
 无其他新依赖引入。

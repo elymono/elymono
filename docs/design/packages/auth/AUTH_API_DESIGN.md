@@ -15,7 +15,7 @@
 ### `createAuthModule(config)`
 
 ```typescript
-import { createAuthModule } from "@elysia-stack/auth"
+import { createAuthModule } from "@elymono/auth"
 import { Database } from "bun:sqlite"
 
 const AuthModule = createAuthModule({
@@ -28,7 +28,7 @@ const AuthModule = createAuthModule({
     // All BetterAuthOptions available
   },
 
-  // Elysia-Stack specific options
+  // Elymono specific options
   autoMigrate: true,  // Default: true
 })
 ```
@@ -37,7 +37,7 @@ const AuthModule = createAuthModule({
 
 ```typescript
 import type { BetterAuthOptions } from "better-auth"
-import type { Logger } from "@elysia-stack/logger"
+import type { Logger } from "@elymono/logger"
 
 interface AuthModuleConfig {
   /**
@@ -56,7 +56,7 @@ interface AuthModuleConfig {
 
   /**
    * Logger instance for auth events.
-   * Optional integration with @elysia-stack/logger.
+   * Optional integration with @elymono/logger.
    */
   logger?: Logger
 }
@@ -65,7 +65,7 @@ interface AuthModuleConfig {
 **决策理由：**
 
 - `options` 透传 BetterAuthOptions，零维护成本，完整类型支持
-- `autoMigrate` 是 Elysia-Stack 特有关注点，不属于 BetterAuthOptions
+- `autoMigrate` 是 Elymono 特有关注点，不属于 BetterAuthOptions
 - `logger` 是可选集成，Better Auth 有自己的 logger 配置
 
 ### Provider Keys
@@ -80,7 +80,7 @@ export const AUTH_INSTANCE_KEY = "auth.instance"   // BetterAuth instance
 导出的 Elysia plugin 实例，包含 auth macro 定义。业务 module 通过 `.use(authPlugin)` 获得类型安全的 auth guard。
 
 ```typescript
-import { authPlugin } from "@elysia-stack/auth"
+import { authPlugin } from "@elymono/auth"
 
 // Type: Elysia with macro { auth: ... }
 export declare const authPlugin: Elysia
@@ -93,9 +93,9 @@ export declare const authPlugin: Elysia
 ### Basic Setup
 
 ```typescript
-import { defineApp } from "@elysia-stack/core"
-import { createLoggerModule } from "@elysia-stack/logger"
-import { createAuthModule } from "@elysia-stack/auth"
+import { defineApp } from "@elymono/core"
+import { createLoggerModule } from "@elymono/logger"
+import { createAuthModule } from "@elymono/auth"
 import { Database } from "bun:sqlite"
 
 const LoggerModule = createLoggerModule({ level: "debug" })
@@ -118,8 +118,8 @@ await app.listen(3000)
 ### Protected Routes（跨 Module）
 
 ```typescript
-import { defineModule } from "@elysia-stack/core"
-import { authPlugin } from "@elysia-stack/auth"
+import { defineModule } from "@elymono/core"
+import { authPlugin } from "@elymono/auth"
 import { Elysia } from "elysia"
 
 export const UserModule = defineModule({
@@ -146,7 +146,7 @@ export const UserModule = defineModule({
 ### Accessing Auth Instance in Providers
 
 ```typescript
-import { defineProvider, AUTH_INSTANCE_KEY } from "@elysia-stack/auth"
+import { defineProvider, AUTH_INSTANCE_KEY } from "@elymono/auth"
 import type { Auth } from "better-auth"
 
 defineProvider({
@@ -236,7 +236,7 @@ Better Auth 内置安全默认值：
 | CSRF protection | Enabled | Origin check |
 | Rate limiting | Enabled in prod | Configurable |
 
-Elysia-Stack 不修改这些默认值，除非用户通过 `options` 显式覆盖。
+Elymono 不修改这些默认值，除非用户通过 `options` 显式覆盖。
 
 ---
 
@@ -345,4 +345,4 @@ createAuthModule({
 })
 ```
 
-Elysia-Stack 不需要为每个插件做特殊处理，透传即可。
+Elymono 不需要为每个插件做特殊处理，透传即可。

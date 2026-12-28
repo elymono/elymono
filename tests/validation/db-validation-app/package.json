@@ -5,17 +5,17 @@
   "private": true,
   "scripts": {
     "dev": "bun --watch src/app.ts",
-    "build": "elysia-stack build",
-    "start": "elysia-stack start",
+    "build": "elymono build",
+    "start": "elymono start",
     "typecheck": "bun x tsc --noEmit"
   },
   "dependencies": {
-    "@elysia-stack/core": "file:../../../packages/core",
+    "@elymono/core": "file:../../../packages/core",
     "@inferdi/inferdi": "^7.0.1",
     "@inferdi/elysia2": "^7.0.1",
     "elysia": "2.0.0-rc.7",
-    "@elysia-stack/database": "file:../../../packages/database",
-    "@elysia-stack/logger": "file:../../../packages/logger"
+    "@elymono/database": "file:../../../packages/database",
+    "@elymono/logger": "file:../../../packages/logger"
   },
   "devDependencies": {
     "@types/bun": "latest",

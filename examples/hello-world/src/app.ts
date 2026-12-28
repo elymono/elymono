@@ -1,5 +1,5 @@
 // src/app.ts — Application entry point
-import { defineApp } from '@elysia-stack/core'
+import { defineApp } from '@elymono/core'
 import { t } from 'elysia'
 import { DatabaseModule } from './modules/database.js'
 import { UserModule } from './modules/user.js'

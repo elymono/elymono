@@ -2,10 +2,10 @@
 // Ecosystem Validation App — Full integration proof
 // ============================================================
 
-import { defineApp } from '@elysia-stack/core'
-import { createLoggerModule } from '@elysia-stack/logger'
-import { createAuthModule, AUTH_INSTANCE_KEY } from '@elysia-stack/auth'
-import type { AuthInstance } from '@elysia-stack/auth'
+import { defineApp } from '@elymono/core'
+import { createLoggerModule } from '@elymono/logger'
+import { createAuthModule, AUTH_INSTANCE_KEY } from '@elymono/auth'
+import type { AuthInstance } from '@elymono/auth'
 import { getMigrations } from 'better-auth/db/migration'
 import { Database } from 'bun:sqlite'
 import { drizzle } from 'drizzle-orm/bun-sqlite'

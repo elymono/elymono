@@ -1,9 +1,9 @@
 {
-  "name": "@elysia-stack/cli",
-  "version": "0.1.1+2026.12.28",
+  "name": "@elymono/create-stack",
+  "version": "0.1.0+2026.12.28",
   "type": "module",
   "bin": {
-    "create-elysia-stack": "./src/cli.ts"
+    "elymono": "./src/cli.ts"
   },
   "files": [
     "src"
@@ -13,7 +13,7 @@
     "typecheck": "bun x tsc --noEmit"
   },
   "dependencies": {
-    "@elysia-stack/core": "workspace:*",
+    "@elymono/core": "workspace:*",
     "@visulima/boxen": "^6.0.1",
     "@visulima/cerebro": "^4.0.7",
     "@visulima/colorize": "^3.0.1",

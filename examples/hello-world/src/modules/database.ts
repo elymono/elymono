@@ -1,5 +1,5 @@
 // src/modules/database.ts — Database module with async provider
-import { defineModule, defineProvider } from '@elysia-stack/core'
+import { defineModule, defineProvider } from '@elymono/core'
 
 /** Simulated database connection */
 interface DbConnection {

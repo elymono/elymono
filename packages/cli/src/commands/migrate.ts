@@ -12,7 +12,7 @@ import { fail, ok, step } from '../ui/banner.js'
 async function handler({ logger }: Toolbox): Promise<void> {
   const projectRoot = findProjectRoot()
   if (!projectRoot) {
-    logger.error(fail('No Elysia-Stack project found.'))
+    logger.error(fail('No Elymono project found.'))
     process.exit(1)
   }
 
@@ -22,7 +22,7 @@ async function handler({ logger }: Toolbox): Promise<void> {
   const hasDbPkg = await Bun.file(`${projectRoot}/packages/db/package.json`).exists()
   if (!hasDbPkg) {
     logger.error(fail('packages/db not found — this project has no generated database package yet.'))
-    logger.error('Run `create-elysia-stack gen` first.')
+    logger.error('Run `elymono gen` first.')
     process.exit(1)
   }
 

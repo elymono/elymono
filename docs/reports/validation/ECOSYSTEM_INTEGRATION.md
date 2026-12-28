@@ -2,7 +2,7 @@
 
 ## 概述
 
-Phase 9 证明 Elysia-Stack 的官方模块（Core、Logger、Auth）能够与 Drizzle ORM 组合构建完整的真实业务应用。
+Phase 9 证明 Elymono 的官方模块（Core、Logger、Auth）能够与 Drizzle ORM 组合构建完整的真实业务应用。
 
 ## 集成验证矩阵
 

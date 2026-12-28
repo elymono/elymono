@@ -125,7 +125,7 @@ export function defineApp(options: AppOptions = {}): AppHandle {
       // After .use(inferdiElysia()), Elysia's type includes DI context decorations
       // that don't match the base Elysia type. Cast through unknown is safe:
       // the runtime object is a valid Elysia instance with all methods intact.
-      elysiaApp = new Elysia({ name: 'elysia-stack-app' })
+      elysiaApp = new Elysia({ name: 'elymono-app' })
         .use(
           inferdiElysia({
             container: root,

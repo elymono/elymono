@@ -262,7 +262,7 @@ interface AuthModuleConfig {
   
   /**
    * Logger instance for auth events.
-   * Optional integration with @elysia-stack/logger.
+   * Optional integration with @elymono/logger.
    */
   logger?: Logger
 }
@@ -271,7 +271,7 @@ interface AuthModuleConfig {
 ### 4.3 使用示例
 
 ```typescript
-import { createAuthModule } from "@elysia-stack/auth"
+import { createAuthModule } from "@elymono/auth"
 import { Database } from "bun:sqlite"
 
 const AuthModule = createAuthModule({
@@ -296,7 +296,7 @@ const AuthModule = createAuthModule({
 
 Better Auth 处于活跃开发期，配置字段频繁变化。透传是最安全的策略。
 
-Elysia-Stack 特有的关注点（autoMigrate、logger）放在外层，不与 BetterAuthOptions 混淆。
+Elymono 特有的关注点（autoMigrate、logger）放在外层，不与 BetterAuthOptions 混淆。
 
 ---
 
@@ -395,7 +395,7 @@ routes: () => new Elysia()
 1. **Migration**: 使用公开 API `better-auth/db/migration`，锁定 `~1.7.x`
 2. **Context**: 分离 InferDI provider（instance）和 Elysia request context（user/session）
 3. **Database**: 支持传入实例或路径，明确所有权，onClose 只关闭自创建的
-4. **Config**: 透传 `BetterAuthOptions`，Elysia-Stack 特有配置放外层
+4. **Config**: 透传 `BetterAuthOptions`，Elymono 特有配置放外层
 5. **Macro**: 导出 authPlugin 供业务 module `.use()`，保证类型推导
 
 ### 风险清单

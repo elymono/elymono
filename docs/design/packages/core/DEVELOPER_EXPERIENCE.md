@@ -24,7 +24,7 @@ my-app/
 
 ```typescript
 // src/app.ts
-import { defineApp } from '@elysia-stack/core'
+import { defineApp } from '@elymono/core'
 import { t } from 'elysia'
 import { DatabaseModule } from './modules/database.js'
 import { UserModule } from './modules/user.js'
@@ -58,7 +58,7 @@ main()
 ```typescript
 // src/modules/user.ts
 import { Elysia } from 'elysia'
-import { defineModule, defineProvider } from '@elysia-stack/core'
+import { defineModule, defineProvider } from '@elymono/core'
 
 export const UserServiceKey = 'user.service'
 

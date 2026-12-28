@@ -5,17 +5,17 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-/** Official templates repository (override with ELYSIA_STACK_TEMPLATES_REPO). */
-const DEFAULT_TEMPLATES_REPO = 'https://github.com/Elysia-Stack/templates.git'
+/** Official templates repository (override with ELYMONO_TEMPLATES_REPO). */
+const DEFAULT_TEMPLATES_REPO = 'https://github.com/elymono/templates.git'
 
 export const TEMPLATES_REPO =
-  process.env.ELYSIA_STACK_TEMPLATES_REPO ?? DEFAULT_TEMPLATES_REPO
+  process.env.ELYMONO_TEMPLATES_REPO ?? DEFAULT_TEMPLATES_REPO
 
 export const TEMPLATES_BRANCH =
-  process.env.ELYSIA_STACK_TEMPLATES_BRANCH ?? 'main'
+  process.env.ELYMONO_TEMPLATES_BRANCH ?? 'main'
 
 /** Root index file of the templates repository. */
-export const TEMPLATES_INDEX = 'elysia.stack.json'
+export const TEMPLATES_INDEX = 'elymono.stack.json'
 
 export type TemplateId = string
 
@@ -53,12 +53,12 @@ export interface TemplateIndex {
 
 /** Cache directory used for the cloned templates repository. */
 export function templatesCacheDir(): string {
-  if (process.env.ELYSIA_STACK_TEMPLATES_DIR) {
-    return resolve(process.env.ELYSIA_STACK_TEMPLATES_DIR)
+  if (process.env.ELYMONO_TEMPLATES_DIR) {
+    return resolve(process.env.ELYMONO_TEMPLATES_DIR)
   }
   const base = process.env.XDG_CACHE_HOME
-    ? resolve(process.env.XDG_CACHE_HOME, 'elysia-stack')
-    : join(process.env.HOME ?? process.cwd(), '.cache', 'elysia-stack')
+    ? resolve(process.env.XDG_CACHE_HOME, 'elymono')
+    : join(process.env.HOME ?? process.cwd(), '.cache', 'elymono')
   return resolve(base, 'templates')
 }
 
@@ -80,7 +80,7 @@ export function syncTemplatesRepo(): string {
         `Failed to clone templates repository ${TEMPLATES_REPO}: ${stderr || 'git clone failed'}`,
       )
     }
-  } else if (TEMPLATES_REPO === DEFAULT_TEMPLATES_REPO) {
+  } else if (TEMPLATES_REPO === DEFAULT_TEMPLATES_REPO && !process.env.ELYMONO_TEMPLATES_DIR) {
     // Only refresh when tracking the official remote repository. A cache that
     // points at a local directory (or another repo) is used as-is.
     const result = Bun.spawnSync(
@@ -99,7 +99,7 @@ export function syncTemplatesRepo(): string {
   return repoDir
 }
 
-/** Read `elysia.stack.json` from the repository root. */
+/** Read `elymono.stack.json` from the repository root. */
 export function readTemplateIndex(root: string): TemplateIndex {
   const indexPath = join(root, TEMPLATES_INDEX)
   if (!existsSync(indexPath)) return {}
@@ -111,7 +111,7 @@ export function readTemplateIndex(root: string): TemplateIndex {
 }
 
 /**
- * Describe every template declared in `elysia.stack.json`.
+ * Describe every template declared in `elymono.stack.json`.
  * Each entry points at its directory via `dir` (relative to the repo root,
  * default `templates/<id>`).
  */

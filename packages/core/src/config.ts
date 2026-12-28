@@ -8,7 +8,7 @@ import type { TSchema } from 'typebox'
 // ─── Types ──────────────────────────────────────────────────
 
 /**
- * Default request scope inputs that every Elysia-Stack app provides.
+ * Default request scope inputs that every Elymono app provides.
  */
 export interface DefaultScopeInputs {
   request: {

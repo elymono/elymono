@@ -50,7 +50,7 @@ async function handler({ logger }: Toolbox): Promise<void> {
   }
 
   logger.log('')
-  logger.log(dim('Use `create-elysia-stack create <name> --stack saas` to start with a SaaS stack.'))
+  logger.log(dim('Use `elymono create <name> --stack saas` to start with a SaaS stack.'))
 }
 
 export default handler

@@ -143,7 +143,7 @@ describe('loadConfig', () => {
 
   test('loads config from TS file', async () => {
     // Create a temp config dir with a default.ts
-    const tmpDir = `/tmp/elysia-stack-test-config-${Date.now()}`
+    const tmpDir = `/tmp/elymono-test-config-${Date.now()}`
     const { mkdirSync, writeFileSync, rmSync } = await import('fs')
 
     try {
@@ -163,7 +163,7 @@ describe('loadConfig', () => {
   })
 
   test('environment config overrides default config', async () => {
-    const tmpDir = `/tmp/elysia-stack-test-config-env-${Date.now()}`
+    const tmpDir = `/tmp/elymono-test-config-env-${Date.now()}`
     const { mkdirSync, writeFileSync, rmSync } = await import('fs')
 
     try {

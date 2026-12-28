@@ -1,12 +1,12 @@
 // ============================================================
-// @elysia-stack/auth — Auth Module powered by Better Auth
+// @elymono/auth — Auth Module powered by Better Auth
 // ============================================================
 
 import { betterAuth, type BetterAuthOptions, type Auth } from 'better-auth'
 import { getMigrations } from 'better-auth/db/migration'
 import { Elysia, type AnyElysia } from 'elysia'
-import { defineModule, defineProvider } from '@elysia-stack/core'
-import type { AppModule } from '@elysia-stack/core'
+import { defineModule, defineProvider } from '@elymono/core'
+import type { AppModule } from '@elymono/core'
 
 // ─── Types ──────────────────────────────────────────────────
 
@@ -18,7 +18,7 @@ export type AuthInstance = Auth
 
 /**
  * Logger-like interface for auth events.
- * Compatible with @elysia-stack/logger's Logger type.
+ * Compatible with @elymono/logger's Logger type.
  */
 export interface AuthLogger {
   info: (message: string) => void
@@ -71,7 +71,7 @@ export const AUTH_INSTANCE_KEY = 'auth.instance'
  *
  * Usage in business modules:
  * ```typescript
- * import { createAuthPlugin } from '@elysia-stack/auth'
+ * import { createAuthPlugin } from '@elymono/auth'
  *
  * // In routes():
  * new Elysia()
@@ -80,7 +80,7 @@ export const AUTH_INSTANCE_KEY = 'auth.instance'
  * ```
  */
 export function createAuthPlugin(auth: Pick<Auth, 'api'>): AnyElysia {
-  return new Elysia({ name: 'elysia-stack-auth' })
+  return new Elysia({ name: 'elymono-auth' })
     .macro({
       auth: {
         async derive({ status, request: { headers } }) {
@@ -110,7 +110,7 @@ export function createAuthPlugin(auth: Pick<Auth, 'api'>): AnyElysia {
  *
  * @example
  * ```typescript
- * import { createAuthModule } from '@elysia-stack/auth'
+ * import { createAuthModule } from '@elymono/auth'
  * import { Database } from 'bun:sqlite'
  *
  * const db = new Database('./auth.db')

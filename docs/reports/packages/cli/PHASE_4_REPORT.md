@@ -10,14 +10,14 @@
 
 | 命令 | 功能 | 底层实现 |
 |------|------|---------|
-| `elysia-stack create <name>` | 创建新项目 | 内嵌模板 + fs 写入 |
-| `elysia-stack dev [entry]` | 开发服务器 | `bun --watch` |
-| `elysia-stack build [entry] [--compile]` | 生产构建 | `bun build --production` |
-| `elysia-stack start [entry]` | 生产运行 | `bun dist/app.js` 或编译二进制 |
+| `elymono create <name>` | 创建新项目 | 内嵌模板 + fs 写入 |
+| `elymono dev [entry]` | 开发服务器 | `bun --watch` |
+| `elymono build [entry] [--compile]` | 生产构建 | `bun build --production` |
+| `elymono start [entry]` | 生产运行 | `bun dist/app.js` 或编译二进制 |
 
 ### 项目模板
 
-完整可用的 Elysia-Stack 项目模板，包含：
+完整可用的 Elymono 项目模板，包含：
 - ✅ `src/app.ts` — defineApp + TypeBox schema + signal handlers
 - ✅ `src/modules/hello.ts` — provider + route 示例
 - ✅ `config/` — default/development/production 三环境配置
@@ -40,11 +40,11 @@
 从空目录完成的完整流程：
 
 ```
-1. ✅ elysia-stack create test-app     → 生成完整项目结构
+1. ✅ elymono create test-app     → 生成完整项目结构
 2. ✅ bun install                      → 安装所有依赖
 3. ✅ bun x tsc --noEmit               → 零类型错误
 4. ✅ bun --watch src/app.ts           → 启动开发服务器
-5. ✅ curl http://localhost:3000/       → {"message":"Hello from Elysia-Stack!"}
+5. ✅ curl http://localhost:3000/       → {"message":"Hello from Elymono!"}
 6. ✅ curl http://localhost:3000/health → {"status":"ok"}
 7. ✅ bun build src/app.ts --outdir dist --target bun --production → 0.46MB bundle
 8. ✅ bun dist/app.js                  → 生产服务器正常启动

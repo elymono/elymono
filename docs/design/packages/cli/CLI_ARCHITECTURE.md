@@ -2,18 +2,18 @@
 
 ## 概述
 
-Elysia-Stack CLI (`@elysia-stack/cli`) 提供最小开发者工作流命令，完全基于 Bun 原生能力。
+Elymono CLI (`@elymono/create-stack`) 提供最小开发者工作流命令，完全基于 Bun 原生能力。
 
 ## 设计原则
 
 1. **零外部依赖**：不引入 commander/yargs/inquirer 等 CLI 框架
 2. **Bun 原生**：参数用 `process.argv`，构建用 `bun build`，开发用 `bun --watch`
-3. **独立于 Core**：CLI 不导入 `@elysia-stack/core` 运行时，避免循环依赖
+3. **独立于 Core**：CLI 不导入 `@elymono/core` 运行时，避免循环依赖
 4. **模板内嵌**：项目模板作为字符串常量嵌入 CLI 代码
 
 ## 命令
 
-### `elysia-stack create <name>`
+### `elymono create <name>`
 
 从内嵌模板创建新项目。
 
@@ -23,7 +23,7 @@ Elysia-Stack CLI (`@elysia-stack/cli`) 提供最小开发者工作流命令，�
 - 生成所有配置文件：`package.json`, `tsconfig.json`, `.env.example`
 - 生成示例模块和入口文件
 
-### `elysia-stack dev [entry]`
+### `elymono dev [entry]`
 
 启动开发服务器。
 
@@ -32,7 +32,7 @@ Elysia-Stack CLI (`@elysia-stack/cli`) 提供最小开发者工作流命令，�
 - 自动设置 `NODE_ENV=development`
 - 继承父进程 stdio
 
-### `elysia-stack build [entry] [--compile]`
+### `elymono build [entry] [--compile]`
 
 生产构建。
 
@@ -42,7 +42,7 @@ Elysia-Stack CLI (`@elysia-stack/cli`) 提供最小开发者工作流命令，�
 - `--compile` 模式：生成独立可执行文件
 - 自动设置 `NODE_ENV=production`
 
-### `elysia-stack start [entry]`
+### `elymono start [entry]`
 
 启动生产服务器。
 
@@ -53,7 +53,7 @@ Elysia-Stack CLI (`@elysia-stack/cli`) 提供最小开发者工作流命令，�
 
 ## 项目根目录识别
 
-`findProjectRoot()` 从 cwd 向上搜索包含 `@elysia-stack/core` 依赖的 `package.json`。最多搜索 10 级。
+`findProjectRoot()` 从 cwd 向上搜索包含 `@elymono/core` 依赖的 `package.json`。最多搜索 10 级。
 
 ## 包结构
 
@@ -89,4 +89,4 @@ cli-elysia/
 | `package.json` | ESM + scripts (dev/build/start) |
 | `tsconfig.json` | strict + bundler resolution |
 
-所有模板使用真实的 Elysia-Stack API，无伪代码。
+所有模板使用真实的 Elymono API，无伪代码。

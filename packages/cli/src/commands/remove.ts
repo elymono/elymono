@@ -12,12 +12,12 @@ import { fail, ok } from '../ui/banner.js'
 async function handler({ argument, logger }: Toolbox): Promise<void> {
   const projectRoot = findProjectRoot()
   if (!projectRoot) {
-    logger.error(fail('No Elysia-Stack project found.'))
+    logger.error(fail('No Elymono project found.'))
     process.exit(1)
   }
   const stack = readStackFile(projectRoot)
   if (!stack) {
-    logger.error(fail('No elysia.stack.json found in project root.'))
+    logger.error(fail('No elymono.stack.json found in project root.'))
     process.exit(1)
   }
 

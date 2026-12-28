@@ -199,11 +199,11 @@ Created ──listen()──→ Initializing ──success──→ Ready ──
 
 ### Dispose 机制
 
-InferDI 原生支持 `Symbol.asyncDispose` / `Symbol.dispose`。Elysia-Stack 不重复实现 dispose 逻辑，完全委托给 InferDI Container.dispose()。
+InferDI 原生支持 `Symbol.asyncDispose` / `Symbol.dispose`。Elymono 不重复实现 dispose 逻辑，完全委托给 InferDI Container.dispose()。
 
-### Elysia-Stack 的职责边界
+### Elymono 的职责边界
 
-Elysia-Stack Provider 系统是 **声明式约定层**：
+Elymono Provider 系统是 **声明式约定层**：
 - ✅ 将 AppModule.providers 翻译为 InferDI API 调用
 - ✅ 提供统一的 ProviderDef 数据结构
 - ✅ 验证 provider 定义的完整性（至少有一个 use*）

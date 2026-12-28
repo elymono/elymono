@@ -12,7 +12,7 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
   const projectRoot = findProjectRoot()
 
   if (!projectRoot) {
-    logger.error('No Elysia-Stack project found.')
+    logger.error('No Elymono project found.')
     logger.error("Make sure you're in a project directory with package.json.")
     process.exit(1)
   }
@@ -23,7 +23,7 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
     logger.error('No entry point found.')
     logger.error(`Looked for: ${DEFAULT_ENTRIES.join(', ')}`)
     logger.error('Or specify one explicitly:')
-    logger.error('  elysia-stack build src/main.ts')
+    logger.error('  elymono build src/main.ts')
     process.exit(1)
   }
 
@@ -37,11 +37,11 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
 
   const compile = options.compile === true
 
-  logger.log('[elysia-stack] Building for production...')
-  logger.log(`[elysia-stack] Entry: ${entryPoint}`)
-  logger.log('[elysia-stack] Output: dist/')
+  logger.log('[elymono] Building for production...')
+  logger.log(`[elymono] Entry: ${entryPoint}`)
+  logger.log('[elymono] Output: dist/')
   if (compile) {
-    logger.log('[elysia-stack] Mode: standalone executable')
+    logger.log('[elymono] Mode: standalone executable')
   }
   logger.log('')
 
@@ -72,14 +72,14 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
 
   if (exitCode === 0) {
     logger.log('')
-    logger.log('[elysia-stack] Build successful!')
+    logger.log('[elymono] Build successful!')
     if (compile) {
-      logger.log('[elysia-stack] Run: ./dist/app')
+      logger.log('[elymono] Run: ./dist/app')
     } else {
-      logger.log('[elysia-stack] Run: elysia-stack start')
+      logger.log('[elymono] Run: elymono start')
     }
   } else {
-    logger.error(`[elysia-stack] Build failed with exit code ${exitCode}`)
+    logger.error(`[elymono] Build failed with exit code ${exitCode}`)
     process.exit(exitCode)
   }
 }

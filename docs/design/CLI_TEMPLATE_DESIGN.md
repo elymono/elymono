@@ -1,7 +1,7 @@
 # CLI Template Design — 模板系统与创建体验
 
 > 状态：部分实施；与现状不一致处以 §0 为准（2026-12-28 校准）。
-> 现有 CLI：`packages/cli`（`@elysia-stack/cli`）。本设计扩展它，不重写。
+> 现有 CLI：`packages/cli`（`@elymono/create-stack`）。本设计扩展它，不重写。
 
 ## 0. 现状（与后文设计稿的差异）
 
@@ -9,7 +9,7 @@
 
 | 旧设计（后文） | 当前实现 |
 |---|---|
-| 模板在 `src/template/{api,fullstack}`，随 CLI 打包 | 模板在远程 Git 仓库 `https://github.com/Elysia-Stack/templates.git`（`src/templates/registry.ts`）。CLI 用 `git clone --depth 1` / `fetch` 同步到 `~/.cache/elysia-stack/templates`；可用 `ELYSIA_STACK_TEMPLATES_REPO`、`ELYSIA_STACK_TEMPLATES_BRANCH`、`ELYSIA_STACK_TEMPLATES_DIR` 覆盖。模板目录读仓库根 `elysia.stack.json` 的 `templates.<id>.dir`（当前只有 `base`，目录 `templates/base/`） |
+| 模板在 `src/template/{api,fullstack}`，随 CLI 打包 | 模板在远程 Git 仓库 `https://github.com/elymono/templates.git`（`src/templates/registry.ts`）。CLI 用 `git clone --depth 1` / `fetch` 同步到 `~/.cache/elymono/templates`；可用 `ELYMONO_TEMPLATES_REPO`、`ELYMONO_TEMPLATES_BRANCH`、`ELYMONO_TEMPLATES_DIR` 覆盖。模板目录读仓库根 `elymono.stack.json` 的 `templates.<id>.dir`（当前只有 `base`，目录 `templates/base/`） |
 | 两个模板：`api`、`fullstack` | 远程仓库当前只有 `base`（全栈骨架：`apps/api` + `apps/web` + `packages/{db,ui}` + `deploy/`） |
 | CLI 零外部依赖、`process.argv` 手工解析 | 基于 `@visulima/cerebro`，`create` / `dev` / `build` / `start` / `list` / `version` 命令；输出用 `@visulima/tabular`、`@visulima/spinner`；命令 handler 懒加载 |
 | 版本号由 `version-sync` 生成 `src/version.ts` | `src/cli.ts` 运行时用 `Bun.file(new URL('../package.json', import.meta.url)).json()` 读取 `name` / `version` 传给 Cerebro |
@@ -22,14 +22,14 @@
 
 | 项目 | 现状 |
 |---|---|
-| 二进制 | `elysia-stack`，直接指向 `./src/cli.ts`（Bun shebang） |
+| 二进制 | `elymono`，直接指向 `./src/cli.ts`（Bun shebang） |
 | 命令 | `create <name>`、`dev [entry]`、`build [entry] [--compile]`、`start [entry]` |
-| 依赖 | 仅 `@elysia-stack/core`（`file:../core`），无 commander / inquirer / chalk |
+| 依赖 | 仅 `@elymono/core`（`file:../core`），无 commander / inquirer / chalk |
 | 模板来源 | `src/commands/create.ts` 内的字符串常量 |
 | `template/` 目录 | 存在但为空 |
 | 依赖安装 | 不执行，只打印 "Next steps" |
 | 模板选择 | 无 |
-| 项目根检测 | 向上最多 10 层查找含 `@elysia-stack/core` 依赖或 `elysia-stack` 前缀包名的 `package.json` |
+| 项目根检测 | 向上最多 10 层查找含 `@elymono/core` 依赖或 `elymono` 前缀包名的 `package.json` |
 
 保留：零外部依赖、手动 argv 解析、项目根检测逻辑、`dev` / `build` / `start` 的参数与行为。
 
@@ -68,7 +68,7 @@ cli-elysia/
 ### 3.1 用法
 
 ```bash
-elysia-stack create [name] [options]
+elymono create [name] [options]
 ```
 
 | 参数 | 说明 |
@@ -206,54 +206,36 @@ export function findTemplate(id: string): TemplateDefinition | undefined
 
 `dir` 由 `import.meta.dir` 推导（`../../template/<id>`）。CLI 以 TypeScript 源码形式发布和运行，路径解析在本地与 npm 安装后一致。
 
-## 5. `bun create elysia-stack`
+## 5. `bun create @elymono/stack`
 
-`bun create <template> [destination] [...flags]` 等价于 `bunx create-<template>`，所以需要 npm 上存在名为 **`create-elysia-stack`** 的包。`@elysia-stack/cli` 这个包名本身无法被 `bun create elysia-stack` 解析。
+`bun create <template>` 的解析规则：`@scope/name` → `@scope/create-name`，`foo` → `create-foo`。
+所以 `bun create @elymono/stack` 会去找 npm 包 **`@elymono/create-stack`**——CLI 包直接用这个包名发布，不需要额外的转发包。
 
-### 5.1 包装包
+- 包名：`@elymono/create-stack`
+- bin：`elymono`（`bun create` 只认包名，bin 名不影响解析）
+- 入口：`src/cli.ts` 顶层调用 `cli.run()`，无需为 `bun create` 单独导出 `main()`
 
-```text
-create-elysia-stack/
-├── bin/create-elysia-stack.ts   # #!/usr/bin/env bun → import { main } from '@elysia-stack/cli'
-└── package.json
-```
-
-```json
-{
-  "name": "create-elysia-stack",
-  "version": "0.1.0+2026.12.28",
-  "type": "module",
-  "bin": { "create-elysia-stack": "./bin/create-elysia-stack.ts" },
-  "files": ["bin"],
-  "dependencies": { "@elysia-stack/cli": "^0.1.0" }
-}
-```
-
-- 包装包只有转发职责，不含模板和业务逻辑。
-- 与 `@elysia-stack/cli` 同版本发布（lockstep）。
-- CLI 需要把 `main()` 作为可导出函数，当前 `cli.ts` 末尾是顶层调用 `main()`，需改为导出 + `import.meta.main` 守卫。
-
-### 5.2 目标体验
+### 5.1 目标体验
 
 ```bash
-bun create elysia-stack                                    # 交互
-bun create elysia-stack my-api --template api              # 非交互
-bun create elysia-stack my-app --template fullstack        # 非交互
-bun create elysia-stack my-app --template fullstack --no-install
+bun create @elymono/stack                                # 交互
+bun create @elymono/stack my-api --template base         # 非交互
+bun create @elymono/stack my-app --stack saas            # SaaS 起步
+bun create @elymono/stack my-app --stack saas --no-install
 ```
 
-`bun create` 会把 destination 和 flags 原样传给 `create-elysia-stack`，因此 CLI 的参数解析不需要为 `bun create` 做特殊处理。
+`bun create` 会把 destination 和 flags 原样传给 bin，因此 CLI 的参数解析不需要为 `bun create` 做特殊处理。
 
-npm 上 `create-elysia-stack` 与 `@elysia-stack` scope 当前均未被占用（registry 查询返回 404 / Scope not found），但 scope 归属只能在发布时最终确认。
+npm 上 `@elymono` scope 当前未被占用（registry 查询返回 404），scope 归属只能在发布时最终确认。
 
 ## 6. 发布包内容
 
-`@elysia-stack/cli`：
+`@elymono/create-stack`：
 
 ```json
 {
   "files": ["src", "template", "README.md"],
-  "bin": { "elysia-stack": "./src/cli.ts" },
+  "bin": { "elymono": "./src/cli.ts" },
   "publishConfig": { "access": "public" }
 }
 ```
@@ -297,10 +279,10 @@ npm 上 `create-elysia-stack` 与 `@elysia-stack` scope 当前均未被占用（
 
 | 现有行为 | Phase 10 之后 |
 |---|---|
-| `elysia-stack create <name>` | 保留。缺 `--template` 时：TTY 下提问，非 TTY 下报错（CI 需显式 `--template` 或 `--yes`）。若需要严格兼容旧脚本，可加 `--template api` |
-| `elysia-stack dev [entry]` | 参数不变。默认入口改为 `src/index.ts` > `src/app.ts` |
-| `elysia-stack build [entry] [--compile]` | 同上 |
-| `elysia-stack start [entry]` | 同上 |
+| `elymono create <name>` | 保留。缺 `--template` 时：TTY 下提问，非 TTY 下报错（CI 需显式 `--template` 或 `--yes`）。若需要严格兼容旧脚本，可加 `--template api` |
+| `elymono dev [entry]` | 参数不变。默认入口改为 `src/index.ts` > `src/app.ts` |
+| `elymono build [entry] [--compile]` | 同上 |
+| `elymono start [entry]` | 同上 |
 | `findProjectRoot()` | 不变 |
 | `--help` / `--version` | 不变；版本号来自生成的 `src/version.ts` |
 | 已生成的旧 hello 项目 | 无 `src/index.ts`，回退到 `src/app.ts`，继续可用 |

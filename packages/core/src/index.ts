@@ -1,5 +1,5 @@
 // ============================================================
-// @elysia-stack/core — Public API
+// @elymono/core — Public API
 // ============================================================
 
 export { defineApp, AppState, type AppOptions, type AppHandle, type AppContainer } from './application.js'

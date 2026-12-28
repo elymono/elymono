@@ -2,7 +2,7 @@
 
 ## 概述
 
-`@elysia-stack/auth` 使用 [Better Auth](https://better-auth.com) 作为认证引擎，通过公开 API 集成，提供完整的身份验证能力。
+`@elymono/auth` 使用 [Better Auth](https://better-auth.com) 作为认证引擎，通过公开 API 集成，提供完整的身份验证能力。
 
 ## 选型理由
 
@@ -16,15 +16,15 @@
 
 | 概念 | 归属 | 说明 |
 |------|------|------|
-| Authentication | @elysia-stack/auth | Better Auth 处理 |
+| Authentication | @elymono/auth | Better Auth 处理 |
 | Authorization | 业务应用 | RBAC/权限由业务实现 |
 | User Model | Better Auth | 内置 user/session/account 表 |
 | Database | bun:sqlite / PostgreSQL | Better Auth 直接管理 |
 | Session | Better Auth | Cookie-based session |
 | Password Hashing | Better Auth | 内置安全算法 |
-| Logging | @elysia-stack/logger | 可选注入 |
+| Logging | @elymono/logger | 可选注入 |
 
-**重要：** @elysia-stack/auth **不依赖** @elysia-stack/database。Better Auth 需要真实 SQL 数据库。
+**重要：** @elymono/auth **不依赖** @elymono/database。Better Auth 需要真实 SQL 数据库。
 
 ---
 
@@ -179,11 +179,11 @@ if (toBeCreated.length > 0) {
 Auth Module 导出一个 Elysia plugin 实例，包含 macro 定义：
 
 ```typescript
-// @elysia-stack/auth 导出
+// @elymono/auth 导出
 export const authPlugin: Elysia
 
 // 内部实现
-export const authPlugin = new Elysia({ name: "elysia-stack-auth" })
+export const authPlugin = new Elysia({ name: "elymono-auth" })
   .macro({
     auth: {
       async derive({ status, request: { headers } }) {
@@ -199,7 +199,7 @@ export const authPlugin = new Elysia({ name: "elysia-stack-auth" })
 ### 业务 Module 使用
 
 ```typescript
-import { authPlugin } from "@elysia-stack/auth"
+import { authPlugin } from "@elymono/auth"
 
 const BusinessModule = defineModule({
   name: "business",
@@ -258,7 +258,7 @@ Base path 可通过 `options.basePath` 配置，默认 `/api/auth`。
 
 ```
 ┌─────────────────┐     ┌─────────────────┐
-│ @elysia-stack/  │     │ @elysia-stack/  │
+│ @elymono/  │     │ @elymono/  │
 │ logger          │◄────│ auth            │
 │ (optional)      │     │                 │
 └─────────────────┘     └────────┬────────┘
@@ -273,6 +273,6 @@ Base path 可通过 `options.basePath` 配置，默认 `/api/auth`。
 ```
 
 注意：
-- 不依赖 @elysia-stack/database
+- 不依赖 @elymono/database
 - Logger 是可选集成
 - BetterAuthOptions 从 better-auth 直接 import type

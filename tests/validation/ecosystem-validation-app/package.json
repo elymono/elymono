@@ -10,9 +10,9 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@elysia-stack/core": "file:../../../packages/core",
-    "@elysia-stack/logger": "file:../../../packages/logger",
-    "@elysia-stack/auth": "file:../../../packages/auth",
+    "@elymono/core": "file:../../../packages/core",
+    "@elymono/logger": "file:../../../packages/logger",
+    "@elymono/auth": "file:../../../packages/auth",
     "better-auth": "~1.7.31",
     "drizzle-orm": "^0.44.0",
     "elysia": "2.0.0-rc.7"

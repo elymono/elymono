@@ -8,15 +8,15 @@ import { join, resolve } from 'node:path'
 
 const CLI_DIR = resolve(import.meta.dir, '..')
 const CORE_DIR = resolve(CLI_DIR, '..', 'core')
-// Templates live in the remote repo (Elysia-Stack/templates). Resolve the
+// Templates live in the remote repo (Elymono/templates). Resolve the
 // cache path the same way the CLI does; tests that need the filesystem will
 // trigger the clone on first `listTemplates()`/`create`.
-const TEMPLATES_DIR = process.env.ELYSIA_STACK_TEMPLATES_DIR
-  ? resolve(process.env.ELYSIA_STACK_TEMPLATES_DIR)
-  : resolve(process.env.XDG_CACHE_HOME ?? resolve(process.env.HOME ?? process.cwd(), '.cache'), 'elysia-stack', 'templates')
+const TEMPLATES_DIR = process.env.ELYMONO_TEMPLATES_DIR
+  ? resolve(process.env.ELYMONO_TEMPLATES_DIR)
+  : resolve(process.env.XDG_CACHE_HOME ?? resolve(process.env.HOME ?? process.cwd(), '.cache'), 'elymono', 'templates')
 const BASE_TEMPLATE_DIR = join(TEMPLATES_DIR, 'templates', 'base')
 const API_APP_DIR = join(BASE_TEMPLATE_DIR, 'apps', 'api')
-const TEST_DIR_BASE = '/tmp/elysia-stack-cli-test'
+const TEST_DIR_BASE = '/tmp/elymono-cli-test'
 let testCounter = 0
 
 /** Directories created by this test run — the only paths cleanup may remove. */
@@ -57,14 +57,14 @@ describe('template registry', () => {
     expect(existsSync(join(apiDir, 'config/default.ts'))).toBe(true)
   })
 
-  test('template package.json uses ^0.1.0 for @elysia-stack and exact third-party versions', () => {
+  test('template package.json uses ^0.1.0 for @elymono and exact third-party versions', () => {
     const pkg = JSON.parse(readFileSync(join(BASE_TEMPLATE_DIR, 'package.json'), 'utf-8')) as {
       dependencies?: Record<string, string>
       devDependencies?: Record<string, string>
     }
     const deps = { ...pkg.dependencies, ...pkg.devDependencies }
     for (const [key, version] of Object.entries(deps)) {
-      if (key.startsWith('@elysia-stack/')) expect(version).toBe('^0.1.0')
+      if (key.startsWith('@elymono/')) expect(version).toBe('^0.1.0')
       else {
         expect(version).not.toContain('^')
         expect(version).not.toContain('~')
@@ -165,10 +165,10 @@ describe('create command', () => {
     }
     expect(pkg.type).toBe('module')
     expect(pkg.private).toBe(true)
-    expect(pkg.dependencies['@elysia-stack/core']).toBe('^0.1.0')
+    expect(pkg.dependencies['@elymono/core']).toBe('^0.1.0')
     expect(pkg.dependencies['elysia']).toBeDefined()
     for (const [key, version] of Object.entries(pkg.dependencies)) {
-      if (key.startsWith('@elysia-stack/')) expect(version).toMatch(/^\^/)
+      if (key.startsWith('@elymono/')) expect(version).toMatch(/^\^/)
       else expect(version).not.toMatch(/^[\^~]/)
       expect(version).not.toBe('latest')
     }
@@ -274,7 +274,7 @@ describe('CLI help and version', () => {
       { cwd: CLI_DIR, stdio: ['pipe', 'pipe', 'pipe'] },
     )
     const stdout = await new Response(proc.stdout).text()
-    expect(stdout).toContain('create-elysia-stack')
+    expect(stdout).toContain('elymono')
     expect(stdout).toContain('create')
     expect(stdout).toContain('dev')
     expect(stdout).toContain('build')
@@ -319,10 +319,10 @@ describe('generated project type-checks', () => {
     const pkgPath = join(dir, 'apps/api/package.json')
     let pkgContent = readFileSync(pkgPath, 'utf-8')
     const pkg = JSON.parse(pkgContent) as { dependencies: Record<string, string> }
-    const coreVersion = pkg.dependencies['@elysia-stack/core']!
+    const coreVersion = pkg.dependencies['@elymono/core']!
     pkgContent = pkgContent.replace(
-      `"@elysia-stack/core": "${coreVersion}"`,
-      `"@elysia-stack/core": "file:${CORE_DIR}"`,
+      `"@elymono/core": "${coreVersion}"`,
+      `"@elymono/core": "file:${CORE_DIR}"`,
     )
     writeFileSync(pkgPath, pkgContent)
 
