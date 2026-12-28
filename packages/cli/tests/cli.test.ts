@@ -44,7 +44,7 @@ describe('template registry', () => {
     expect(existsSync(join(apiDir, 'package.json'))).toBe(true)
     expect(existsSync(join(apiDir, 'tsconfig.json'))).toBe(true)
     expect(existsSync(join(apiDir, '.env.example'))).toBe(true)
-    expect(existsSync(join(apiDir, 'gitignore'))).toBe(true) // renamed to .gitignore during render
+    expect(existsSync(join(apiDir, '.gitignore'))).toBe(true)
     expect(existsSync(join(apiDir, 'src/index.ts'))).toBe(true)
     expect(existsSync(join(apiDir, 'src/app.ts'))).toBe(true)
     expect(existsSync(join(apiDir, 'src/config/schema.ts'))).toBe(true)
@@ -114,7 +114,7 @@ describe('create command', () => {
     expect(existsSync(join(dir, '.env.example'))).toBe(true)
     expect(existsSync(join(dir, '.gitignore'))).toBe(true)
     expect(existsSync(join(dir, 'src/app.ts'))).toBe(true)
-    expect(existsSync(join(dir, 'src/modules/hello.ts'))).toBe(true)
+    expect(existsSync(join(dir, 'src/modules/hello/index.ts'))).toBe(true)
     expect(existsSync(join(dir, 'config/default.ts'))).toBe(true)
     expect(existsSync(join(dir, 'config/development.ts'))).toBe(true)
     expect(existsSync(join(dir, 'config/production.ts'))).toBe(true)
@@ -183,7 +183,7 @@ describe('create command', () => {
     )
     await proc.exited
 
-    expect(existsSync(join(dir, 'src/modules/hello.ts'))).toBe(true)
+    expect(existsSync(join(dir, 'src/modules/hello/index.ts'))).toBe(true)
     expect(existsSync(join(dir, 'config/default.ts'))).toBe(true)
   })
 
