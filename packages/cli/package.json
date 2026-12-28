@@ -6,15 +6,20 @@
     "elysia-stack": "./src/cli.ts"
   },
   "files": [
-    "src",
-    "templates"
+    "src"
   ],
   "scripts": {
     "test": "bun test",
     "typecheck": "bun x tsc --noEmit"
   },
   "dependencies": {
-    "@elysia-stack/core": "workspace:*"
+    "@elysia-stack/core": "workspace:*",
+    "@visulima/boxen": "^6.0.1",
+    "@visulima/cerebro": "^4.0.7",
+    "@visulima/colorize": "^3.0.1",
+    "@visulima/fmt": "^4.0.0",
+    "@visulima/spinner": "^1.0.1",
+    "@visulima/tabular": "^4.1.0"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
