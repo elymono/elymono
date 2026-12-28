@@ -4,10 +4,8 @@
 
 # ─── MoroJS subsystems (excluded from this repository) ──────
 benchmark/
-cli/
 client/
 engine/
-examples/
 migrations/
 moro/
 stacks/

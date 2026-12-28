@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "@elysia-stack/core": "workspace:*",
-    "@types/bun": "latest",
-    "typescript": ">=5.7"
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
   }
 }

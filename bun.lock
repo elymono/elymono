@@ -4,15 +4,8 @@
   "workspaces": {
     "": {
       "name": "elysia-stack",
-    },
-    "create-elysia-stack": {
-      "name": "create-elysia-stack",
-      "version": "0.1.0",
-      "bin": {
-        "create-elysia-stack": "./bin/create-elysia-stack.ts",
-      },
       "dependencies": {
-        "@elysia-stack/cli": "workspace:*",
+        "@types/bun": "^1.5.0",
       },
     },
     "packages/auth": {
@@ -24,9 +17,9 @@
       "devDependencies": {
         "@elysia-stack/core": "workspace:*",
         "@elysia-stack/logger": "workspace:*",
-        "@types/bun": "latest",
+        "@types/bun": "catalog:",
         "elysia": "2.0.0-rc.7",
-        "typescript": ">=5.7",
+        "typescript": "catalog:",
       },
       "peerDependencies": {
         "@elysia-stack/core": "^0.1.0",
@@ -43,8 +36,8 @@
         "@elysia-stack/core": "workspace:*",
       },
       "devDependencies": {
-        "@types/bun": "latest",
-        "typescript": ">=5.7",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
       },
     },
     "packages/core": {
@@ -57,7 +50,7 @@
         "typebox": "^1.4.12",
       },
       "devDependencies": {
-        "@types/bun": "latest",
+        "@types/bun": "catalog:",
       },
       "peerDependencies": {
         "typescript": ">=5.7",
@@ -68,8 +61,8 @@
       "version": "0.1.0",
       "devDependencies": {
         "@elysia-stack/core": "workspace:*",
-        "@types/bun": "latest",
-        "typescript": ">=5.7",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
       },
       "peerDependencies": {
         "@elysia-stack/core": "^0.1.0",
@@ -83,15 +76,23 @@
       },
       "devDependencies": {
         "@elysia-stack/core": "workspace:*",
-        "@types/bun": "latest",
+        "@types/bun": "catalog:",
         "elysia": "2.0.0-rc.7",
-        "typescript": ">=5.7",
+        "typescript": "catalog:",
       },
       "peerDependencies": {
         "@elysia-stack/core": "^0.1.0",
         "elysia": ">=2.0.0-rc.7",
       },
     },
+    "packages/tsconfig": {
+      "name": "@elysia-stack/tsconfig",
+      "version": "0.1.0",
+    },
+  },
+  "catalog": {
+    "@types/bun": "1.5.0",
+    "typescript": ">=5.7",
   },
   "packages": {
     "@better-auth/core": ["@better-auth/core@1.7.32", "https://registry.npmmirror.com/@better-auth/core/-/core-1.7.32.tgz", { "dependencies": { "@standard-schema/spec": "^1.1.0", "zod": "^4.6.6" }, "peerDependencies": { "@better-auth/utils": "^0.4.2 || ^0.5.0", "@better-fetch/fetch": "1.3.3", "@opentelemetry/api": "^1.9.0", "better-call": "~1.4.5", "jose": "^6.1.0", "kysely": "^0.28.5 || ^0.29.0", "nanostores": "^1.0.1" }, "optionalPeers": ["@opentelemetry/api"] }, "sha512-1aEr9VCeYOO1ol1ckz+PKGgCaF5sNiKqfoiEKJ0eXKuYFTQOo+J06v9vxyL0FwG/eR3enSnbtxJyY5ptH+YiCw=="],
@@ -121,6 +122,8 @@
     "@elysia-stack/database": ["@elysia-stack/database@workspace:packages/database"],
 
     "@elysia-stack/logger": ["@elysia-stack/logger@workspace:packages/logger"],
+
+    "@elysia-stack/tsconfig": ["@elysia-stack/tsconfig@workspace:packages/tsconfig"],
 
     "@inferdi/elysia2": ["@inferdi/elysia2@7.0.1", "https://registry.npmmirror.com/@inferdi/elysia2/-/elysia2-7.0.1.tgz", { "peerDependencies": { "@inferdi/inferdi": "^7.0.0", "elysia": "2.0.0-rc.7" } }, "sha512-IFh7ScMsHbRi1z5pFprqJuW050hmllV/9B4Mkb44FDsn8eZs72QUp2XoLVoLmvPoUhvQjVxgCX0rbe6WIDIY0A=="],
 
@@ -191,8 +194,6 @@
     "better-call": ["better-call@1.4.6", "https://registry.npmmirror.com/better-call/-/better-call-1.4.6.tgz", { "dependencies": { "@better-auth/utils": "^0.5.0", "@better-fetch/fetch": "^1.3.1", "rou3": "^0.9.1", "set-cookie-parser": "^3.1.2" }, "peerDependencies": { "zod": "^4.0.0" }, "optionalPeers": ["zod"] }, "sha512-tJ3lkMFeQProwiuZiQApwgVmYmBfXM4sAP7HxMsnAFtl4NWZhamG+RGoMNgHwGYkmcB+3eWyo3vgt4sWUUSdQA=="],
 
     "bun-types": ["bun-types@1.5.0", "https://registry.npmmirror.com/bun-types/-/bun-types-1.5.0.tgz", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
-
-    "create-elysia-stack": ["create-elysia-stack@workspace:create-elysia-stack"],
 
     "defu": ["defu@6.1.7", "https://registry.npmmirror.com/defu/-/defu-6.1.7.tgz", {}, "sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ=="],
 

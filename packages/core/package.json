@@ -15,7 +15,7 @@
     "typebox": "^1.4.12"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "catalog:"
   },
   "peerDependencies": {
     "typescript": ">=5.7"

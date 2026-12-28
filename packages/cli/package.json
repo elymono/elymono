@@ -1,0 +1,23 @@
+{
+  "name": "@elysia-stack/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "elysia-stack": "./src/cli.ts"
+  },
+  "files": [
+    "src",
+    "templates"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "bun x tsc --noEmit"
+  },
+  "dependencies": {
+    "@elysia-stack/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}
