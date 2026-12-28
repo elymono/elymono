@@ -6,15 +6,22 @@
 ## 1. 版本格式
 
 ```text
-YYYY.M.D-N
+MAJOR.MINOR.PATCH+YYYY.M.D
 ```
 
-N 是当天第几次发布（从 1 开始）。`2026.12.28-1`、`2026.12.28-2` 合法；`2027.01.05-1` 非法（前导零违反 SemVer）。
-没有 `-N` 的纯日期（`2026.12.24`）是旧格式，保留兼容但不再产生。
+SemVer 主版本 + 日期 build metadata（UTC）。例：`0.1.0+2026.12.28`。
+build metadata 不参与版本比较，`^0.1.0` 这类范围可直接匹配到最新 patch。
+所有官方包共用同一版本号；改小时（默认）递增 patch，`--minor` / `--major` 递增对应段。
 
-发布脚本：`bun run version:bump`（无参只算下一个版本，`--write` 写入各包 `package.json`、`versions.json`）；
-`bun run publish:packages` 按依赖顺序发布并统一带 `--tag latest`（`-N` 是 SemVer prerelease，不加 tag 会被 npm 拒绝）。
-模板不再写死版本，官方依赖统一写 `>=2026.12.24-1`，之后发版无需改模板。
+发布流程：
+
+```bash
+bun run version:bump --write      # 写各包 version、peer 范围、versions.json
+bun run publish:packages --dry-run
+bun run publish:packages          # 按 core → logger → auth → database → cli 顺序，统一 --tag latest
+```
+
+旧格式 `2026.12.24` / `2026.12.24-1` 已废弃。模板依赖写 `^0.1.0`，发 patch/minor 后无需改模板。
 
 ## 2. 统一版本
 

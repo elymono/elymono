@@ -7,9 +7,8 @@
 //   bun scripts/publish.ts --dry-run     # 只打印将执行的命令
 //   bun scripts/publish.ts               # 实际发布
 //
-// 前提：先 `bun scripts/version-bump.ts --write` 把各包版本写成 YYYY.M.D-N。
-// 版本号带 `-N`（SemVer 的 prerelease 标记），npm 默认会把它当 prerelease，
-// 所以这里统一加 `--tag latest`，发布会成为 latest 标签。
+// 前提：先 `bun scripts/version-bump.ts --write` 把各包版本写成 MAJOR.MINOR.PATCH+YYYY.M.D。
+// 版本号是正常 SemVer（build metadata 不参与比较），统一加 `--tag latest` 确保发布为 latest。
 
 import { readFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
