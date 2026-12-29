@@ -10,7 +10,7 @@
     },
     "packages/auth": {
       "name": "@elymono/auth",
-      "version": "0.1.1+2026.12.28",
+      "version": "0.1.2+2026.12.29",
       "dependencies": {
         "better-auth": "~1.7.31",
       },
@@ -28,12 +28,12 @@
     },
     "packages/cli": {
       "name": "@elymono/create-stack",
-      "version": "0.1.1+2026.12.28",
+      "version": "0.1.2+2026.12.29",
       "bin": {
-        "create-elymono-stack": "./src/cli.ts",
+        "elymono": "./src/cli.ts",
       },
       "dependencies": {
-        "@elymono/core": "workspace:*",
+        "@elymono/core": "^0.1.0",
         "@visulima/boxen": "^6.0.1",
         "@visulima/cerebro": "^4.0.7",
         "@visulima/colorize": "^3.0.1",
@@ -48,12 +48,13 @@
     },
     "packages/core": {
       "name": "@elymono/core",
-      "version": "0.1.1+2026.12.28",
+      "version": "0.1.2+2026.12.29",
       "dependencies": {
         "@inferdi/elysia2": "^7.0.1",
         "@inferdi/inferdi": "^7.0.1",
         "elysia": "2.0.0-rc.7",
         "typebox": "^1.4.12",
+        "typebox-standard-schema": "^0.6.0",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -64,7 +65,7 @@
     },
     "packages/database": {
       "name": "@elymono/database",
-      "version": "0.1.1+2026.12.28",
+      "version": "0.1.2+2026.12.29",
       "devDependencies": {
         "@elymono/core": "workspace:*",
         "@types/bun": "catalog:",
@@ -76,7 +77,7 @@
     },
     "packages/logger": {
       "name": "@elymono/logger",
-      "version": "0.1.1+2026.12.28",
+      "version": "0.1.2+2026.12.29",
       "dependencies": {
         "@visulima/pail": "latest",
       },
@@ -93,7 +94,7 @@
     },
     "packages/tsconfig": {
       "name": "@elymono/tsconfig",
-      "version": "0.1.1+2026.12.28",
+      "version": "0.1.2+2026.12.29",
     },
   },
   "catalog": {
@@ -236,6 +237,8 @@
     "set-cookie-parser": ["set-cookie-parser@3.2.3", "https://registry.npmmirror.com/set-cookie-parser/-/set-cookie-parser-3.2.3.tgz", {}, "sha512-bDO7NdAkLprNt3BNl3LAh0oVnOS5+WspzxOxiboo7vRIyTqj2pvFmNWYEFynSGQgpJ+7yG/9nc/aSG20UDBUpg=="],
 
     "typebox": ["typebox@1.4.12", "https://registry.npmmirror.com/typebox/-/typebox-1.4.12.tgz", {}, "sha512-zHVc+dPJxfHkGwU5A04vR4cVxp2VYfsKGoio2ULDfQqj3/gFqk+ywQC2LGwF9r3IRdjxdb8irqf5KT2p3vOcWA=="],
+
+    "typebox-standard-schema": ["typebox-standard-schema@0.6.0", "", { "dependencies": { "typebox": "^1.4.3" }, "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-g2Y+r+euy/9ek1sPxQGIaFqDViKKGEFnPjXQdIoB5DFnenQrGv065RgTW9PY/JHG2C8n4qx7bal9+FWCV7w8aw=="],
 
     "typescript": ["typescript@7.1.2", "https://registry.npmmirror.com/typescript/-/typescript-7.1.2.tgz", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.1.2", "@typescript/typescript-android-arm64": "7.1.2", "@typescript/typescript-darwin-arm64": "7.1.2", "@typescript/typescript-darwin-x64": "7.1.2", "@typescript/typescript-freebsd-arm64": "7.1.2", "@typescript/typescript-freebsd-x64": "7.1.2", "@typescript/typescript-linux-arm": "7.1.2", "@typescript/typescript-linux-arm64": "7.1.2", "@typescript/typescript-linux-loong64": "7.1.2", "@typescript/typescript-linux-mips64el": "7.1.2", "@typescript/typescript-linux-ppc64": "7.1.2", "@typescript/typescript-linux-riscv64": "7.1.2", "@typescript/typescript-linux-s390x": "7.1.2", "@typescript/typescript-linux-x64": "7.1.2", "@typescript/typescript-netbsd-arm64": "7.1.2", "@typescript/typescript-netbsd-x64": "7.1.2", "@typescript/typescript-openbsd-arm64": "7.1.2", "@typescript/typescript-openbsd-x64": "7.1.2", "@typescript/typescript-sunos-x64": "7.1.2", "@typescript/typescript-win32-arm64": "7.1.2", "@typescript/typescript-win32-x64": "7.1.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog=="],
 

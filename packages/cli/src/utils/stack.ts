@@ -7,6 +7,13 @@ import { join } from 'node:path'
 
 export type Database = 'sqlite' | 'postgres' | 'mysql'
 
+/** Locked module record written on `add` (used to reinstall/upgrade). */
+export interface InstalledModule {
+  id: string
+  version?: string
+  registry?: string
+}
+
 export interface StackFile {
   name: string
   stack: string
@@ -14,6 +21,8 @@ export interface StackFile {
   modules: string[]
   providers: Record<string, string>
   registries: Record<string, string>
+  /** Optional version lock for installed modules. */
+  installed?: InstalledModule[]
 }
 
 export const STACK_FILE = 'elymono.stack.json'

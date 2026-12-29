@@ -3,7 +3,7 @@
 // ============================================================
 
 import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import type { Toolbox } from '@visulima/cerebro'
 import { bold } from '@visulima/colorize'
 import { findProjectRoot } from '../utils/project.js'
@@ -45,8 +45,26 @@ async function handler({ logger }: Toolbox): Promise<void> {
         continue
       }
       try {
-        const json = JSON.parse(readFileSync(manifest, 'utf-8')) as { name?: string; version?: string }
+        const json = JSON.parse(readFileSync(manifest, 'utf-8')) as {
+          name?: string
+          version?: string
+          requires?: string[]
+        }
         checks.push([`module ${mod}`, json.name === mod, `${json.name ?? '?'}@${json.version ?? '?'}`])
+
+        // A module package must actually provide code, not just a manifest.
+        const entry = join(modDir, 'server', 'src', 'index.ts')
+        checks.push([`module ${mod} entry`, existsSync(entry), existsSync(entry) ? 'server/src/index.ts present' : 'server/src/index.ts missing (module is an empty shell — reinstall with `elymono add ' + mod + ' --force`)'])
+
+        // Declared dependencies must be installed too.
+        const missingDeps = (json.requires ?? []).filter(
+          (dep) => !stack.modules.includes(dep) || !existsSync(resolve(projectRoot, 'modules', dep)),
+        )
+        checks.push([
+          `module ${mod} deps`,
+          missingDeps.length === 0,
+          missingDeps.length === 0 ? 'all requires present' : `missing: ${missingDeps.join(', ')}`,
+        ])
       } catch {
         checks.push([`module ${mod}`, false, 'module.json is not valid JSON'])
       }

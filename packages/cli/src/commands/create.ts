@@ -2,8 +2,10 @@
 // create command — scaffold a new Elymono project
 // ============================================================
 
-import { existsSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Toolbox } from '@visulima/cerebro'
 import { createTable } from '@visulima/tabular'
 import { createSpinner } from '@visulima/spinner'
@@ -12,17 +14,17 @@ import { findTemplate, getDefaultTemplate, listTemplates, type TemplateDefinitio
 import { renderTemplate } from '../templates/render.js'
 import { banner, fail, ok, step } from '../ui/banner.js'
 import { parseModuleList, writeStackFile, type Database, type StackFile } from '../utils/stack.js'
+import { installModule } from '../registry/install.js'
+import { readTemplateIndex, syncTemplatesRepo } from '../templates/registry.js'
+
+/** The CLI commands directory — used to run subcommands without going through PATH. */
+const COMMANDS_DIR = dirname(fileURLToPath(import.meta.url))
 
 const DATABASES: readonly Database[] = ['sqlite', 'postgres', 'mysql']
 const DEFAULT_PROVIDERS: Record<Database, Record<string, string>> = {
   sqlite: { db: 'db-sqlite', queue: 'queue-db' },
   postgres: { db: 'db-postgres', queue: 'queue-db' },
   mysql: { db: 'db-mysql', queue: 'queue-db' },
-}
-
-const STACKS: Record<string, { title: string; modules: string[] }> = {
-  api: { title: 'API starter', modules: ['security'] },
-  saas: { title: 'SaaS starter', modules: ['auth', 'tenancy', 'billing', 'security', 'rate-limit'] },
 }
 
 function listTemplatesTable(templates: TemplateDefinition[]): string {
@@ -34,7 +36,11 @@ function listTemplatesTable(templates: TemplateDefinition[]): string {
 
 async function handler({ argument, options, logger }: Toolbox): Promise<void> {
   const version = (await Bun.file(new URL('../../package.json', import.meta.url)).json() as { version?: string }).version ?? ''
-  const rawName = argument[0] as string
+  const rawName = typeof argument[0] === 'string' ? argument[0] : ''
+  if (rawName.trim() === '') {
+    logger.error(fail('Missing project name. Usage: elymono create <name>'))
+    process.exit(1)
+  }
   const templateId = typeof options.template === 'string' ? options.template : undefined
   const dirOverride = typeof options.dir === 'string' ? options.dir : undefined
   const stackName = typeof options.stack === 'string' ? options.stack : 'api'
@@ -44,8 +50,19 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
   logger.log(banner(version))
   logger.log('')
 
-  if (!STACKS[stackName]) {
-    logger.error(fail(`Unknown stack '${stackName}'. Use one of: ${Object.keys(STACKS).join(', ')}`))
+  // Stacks come from the templates repository index so the CLI never claims
+  // a module the registry cannot actually provide.
+  let stacks: Record<string, { title?: string; modules?: string[] }> = {}
+  try {
+    stacks = readTemplateIndex(syncTemplatesRepo()).stacks ?? {}
+  } catch {
+    stacks = {}
+  }
+  if (!stacks[stackName]) {
+    const names = Object.keys(stacks)
+    logger.error(
+      fail(`Unknown stack '${stackName}'.${names.length > 0 ? ` Use one of: ${names.join(', ')}` : ''}`),
+    )
     process.exit(1)
   }
   if (!DATABASES.includes(database)) {
@@ -104,7 +121,7 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
 
   // ── Render ───────────────────────────────────────────────
   logger.log(step(`Template: ${bold(template.name)} ${dim(`(${template.id})`)}`))
-  logger.log(step(`Stack: ${bold(stackName)} ${dim(`(${STACKS[stackName]!.title})`)}`))
+  logger.log(step(`Stack: ${bold(stackName)} ${dim(`(${stacks[stackName]!.title ?? stackName})`)}`))
   logger.log(step(`Database: ${bold(database)}`))
   logger.log('')
 
@@ -119,29 +136,54 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
   }
 
   // ── Write stack file ─────────────────────────────────────
-  const modules = Array.from(new Set([...STACKS[stackName]!.modules, ...extraModules]))
+  const modules = Array.from(new Set([...((stacks[stackName]?.modules as string[] | undefined) ?? []), ...extraModules]))
   const stackFile: StackFile = {
     name: rawName,
     stack: stackName,
     database,
-    modules,
+    modules: [],
     providers: DEFAULT_PROVIDERS[database]!,
     registries: { default: 'https://elymono.dev/r' },
   }
   writeStackFile(targetDir, stackFile)
   logger.log(ok(`Wrote ${cyan('elymono.stack.json')}`))
 
-  // Create placeholder modules directories for declared modules
+  // ── Install module packages ──────────────────────────────
+  // Modules are real packages pulled from the registry (see registry/modules.ts).
+  // They are NOT inlined into the template.
+  const failedModules: string[] = []
   for (const mod of modules) {
-    const modDir = resolve(targetDir, 'modules', mod)
-    if (!existsSync(modDir)) {
-      const { mkdirSync } = await import('node:fs')
-      mkdirSync(modDir, { recursive: true })
-      writeFileSync(
-        resolve(modDir, 'module.json'),
-        `${JSON.stringify({ name: mod, version: '0.1.0', title: mod, provides: [], requires: [], optional: [] }, null, 2)}\n`,
-      )
+    try {
+      const result = installModule(targetDir, stackFile, mod, { force: false })
+      if (result.status === 'missing') {
+        failedModules.push(`${mod}: ${result.reason ?? 'not found'}`)
+      } else {
+        logger.log(ok(`Installed module ${bold(mod)}${result.version ? ` ${result.version}` : ''}`))
+      }
+    } catch (err) {
+      failedModules.push(`${mod}: ${(err as Error).message}`)
     }
+  }
+  if (failedModules.length > 0) {
+    logger.log('')
+    logger.error(fail('Some modules could not be installed:'))
+    for (const f of failedModules) logger.error(`  - ${f}`)
+    logger.error('The project was created without them. Install later with:')
+    for (const mod of modules) logger.error(`  elymono add ${mod}`)
+    logger.error('')
+  }
+  writeStackFile(targetDir, stackFile)
+
+  // ── Generate derived files (modules.gen.ts, .env.example) ─
+  const genProc = Bun.spawn([process.execPath, resolve(COMMANDS_DIR, '..', 'cli.ts'), 'gen'], {
+    cwd: targetDir,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  const genCode = await genProc.exited
+  if (genCode !== 0) {
+    const genErr = await new Response(genProc.stderr).text()
+    logger.error(fail('elymono gen failed after scaffolding:'))
+    if (genErr.trim()) logger.error(genErr.trimEnd())
   }
 
   // ── Install ──────────────────────────────────────────────

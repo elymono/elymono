@@ -55,7 +55,11 @@ async function handler({ argument, logger }: Toolbox): Promise<void> {
   const hasWeb = existsSync(resolve(projectRoot, 'apps', 'web', 'package.json'))
   const procs: Array<{ child: ReturnType<typeof spawn>; name: string }> = []
 
-  const api = spawn('bun', ['--watch', entryPoint], {
+  // Resolve the entry against the project root; the child runs from the app
+  // directory (so relative config paths like `./config` resolve) and would
+  // otherwise look for a project-relative path inside apps/api.
+  const apiEntryPath = resolve(projectRoot, entryPoint)
+  const api = spawn('bun', ['--watch', apiEntryPath], {
     cwd: resolve(projectRoot, entryPoint.includes('apps/api') ? 'apps/api' : '.'),
     stdio: 'inherit',
     env,

@@ -1,15 +1,21 @@
 // ============================================================
-// add command — add modules to the current project
+// add command — install module packages from the registry
 // ============================================================
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Toolbox } from '@visulima/cerebro'
 import { createSpinner } from '@visulima/spinner'
 import { bold, cyan } from '@visulima/colorize'
+import { resolve } from 'node:path'
 import { findProjectRoot } from '../utils/project.js'
-import { parseModuleList, readStackFile, writeStackFile } from '../utils/stack.js'
+import { parseModuleList, readStackFile } from '../utils/stack.js'
+import { installModule } from '../registry/install.js'
+import { readRegistryIndex } from '../registry/modules.js'
 import { fail, ok, step } from '../ui/banner.js'
+
+/** The CLI commands directory — used to run subcommands without going through PATH. */
+const COMMANDS_DIR = dirname(fileURLToPath(import.meta.url))
 
 async function handler({ argument, options, logger }: Toolbox): Promise<void> {
   const projectRoot = findProjectRoot()
@@ -31,33 +37,58 @@ async function handler({ argument, options, logger }: Toolbox): Promise<void> {
     process.exit(1)
   }
 
+  // Fail early with a helpful list when a module is unknown.
+  const registry = stack.registries.default ?? 'https://elymono.dev/r'
+  let available: string[] = []
+  try {
+    available = (readRegistryIndex(registry).modules ?? []).map((m) => m.id)
+  } catch {
+    available = []
+  }
+  const unknown = requested.filter((id) => !available.includes(id))
+  if (unknown.length > 0 && !options.force) {
+    logger.error(fail(`Unknown module(s): ${unknown.join(', ')}`))
+    if (available.length > 0) {
+      logger.error(`Available modules: ${available.join(', ')}`)
+    } else {
+      logger.error(`Registry '${registry}' has no modules.`)
+    }
+    process.exit(1)
+  }
+
   const added: string[] = []
   for (const mod of requested) {
-    const modDir = resolve(projectRoot, 'modules', mod)
-    if (existsSync(modDir) && !options.force) {
-      logger.log(step(`${cyan(mod)} already installed (use --force to overwrite)`))
-      continue
+    try {
+      const result = installModule(projectRoot, stack, mod, { force: options.force === true })
+      if (result.status === 'installed') {
+        logger.log(ok(`Added ${bold(mod)}${result.version ? ` ${result.version}` : ''}`))
+        added.push(mod)
+      } else if (result.status === 'skipped') {
+        logger.log(step(`${cyan(mod)} already installed (use --force to overwrite)`))
+      } else {
+        logger.error(fail(result.reason ?? `Could not add ${mod}`))
+      }
+    } catch (err) {
+      logger.error(fail((err as Error).message))
+      process.exit(1)
     }
-    mkdirSync(modDir, { recursive: true })
-    writeFileSync(
-      resolve(modDir, 'module.json'),
-      `${JSON.stringify({ name: mod, version: '0.1.0', title: mod, provides: [], requires: [], optional: [] }, null, 2)}\n`,
-    )
-    if (!stack.modules.includes(mod)) stack.modules.push(mod)
-    added.push(mod)
   }
 
   if (added.length > 0) {
-    writeStackFile(projectRoot, stack)
-    for (const mod of added) logger.log(ok(`Added ${bold(mod)}`))
-  }
+    // Refresh generated indexes + env example for the new modules.
+    const gen = Bun.spawn([process.execPath, resolve(COMMANDS_DIR, '..', 'cli.ts'), 'gen'], {
+      cwd: projectRoot,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    await gen.exited
 
-  if (options.install !== false && added.length > 0) {
-    const spinner = createSpinner('Installing dependencies...').start()
-    const proc = Bun.spawn(['bun', 'install'], { cwd: projectRoot, stdio: ['inherit', 'pipe', 'pipe'] })
-    const exitCode = await proc.exited
-    if (exitCode === 0) spinner.succeed('Dependencies installed')
-    else spinner.failed('bun install failed')
+    if (options.install !== false) {
+      const spinner = createSpinner('Installing dependencies...').start()
+      const proc = Bun.spawn(['bun', 'install'], { cwd: projectRoot, stdio: ['inherit', 'pipe', 'pipe'] })
+      const exitCode = await proc.exited
+      if (exitCode === 0) spinner.succeed('Dependencies installed')
+      else spinner.failed('bun install failed')
+    }
   }
 }
 

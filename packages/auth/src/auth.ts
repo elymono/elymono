@@ -148,6 +148,17 @@ export function createAuthModule(config: AuthModuleConfig): AppModule {
     routes: () => {
       const app = new Elysia({ name: 'auth-routes' })
         .mount(authInstance.handler)
+        // Current-user endpoint used by the web shell. Ships with the auth
+        // package so a fresh project can render without any module installed.
+        .get('/api/me', async ({ request: { headers } }) => {
+          const session = await authInstance.api.getSession({ headers })
+          const user = session?.user
+          return {
+            user: user
+              ? { id: user.id, name: user.name ?? null, email: user.email, image: user.image ?? null }
+              : null,
+          }
+        })
 
       return app as unknown as AnyElysia
     },

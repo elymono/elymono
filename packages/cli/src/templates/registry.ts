@@ -2,7 +2,7 @@
 // Template Registry — fetch templates from the remote repo
 // ============================================================
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 /** Official templates repository (override with ELYMONO_TEMPLATES_REPO). */
@@ -39,7 +39,8 @@ interface TemplateMeta {
   dir?: string
 }
 
-export interface StackMeta {
+/** A starter stack declared in the template index. */
+export interface StarterStackMeta {
   title?: string
   description?: string
   providers?: Record<string, string>
@@ -48,7 +49,7 @@ export interface StackMeta {
 
 export interface TemplateIndex {
   templates?: Record<string, TemplateMeta>
-  stacks?: Record<string, StackMeta>
+  stacks?: Record<string, StarterStackMeta>
 }
 
 /** Cache directory used for the cloned templates repository. */
@@ -69,6 +70,15 @@ export function templatesCacheDir(): string {
 export function syncTemplatesRepo(): string {
   const repoDir = templatesCacheDir()
 
+  // A local directory (set via ELYMONO_TEMPLATES_DIR) is used as-is: it may be
+  // a plain checkout or a working tree with uncommitted changes.
+  if (process.env.ELYMONO_TEMPLATES_DIR || !TEMPLATES_REPO.startsWith('http')) {
+    if (!existsSync(repoDir)) {
+      throw new Error(`Templates directory not found: ${repoDir}`)
+    }
+    return repoDir
+  }
+
   if (!existsSync(join(repoDir, '.git'))) {
     const result = Bun.spawnSync(
       ['git', 'clone', '--depth', '1', '--branch', TEMPLATES_BRANCH, TEMPLATES_REPO, repoDir],
@@ -80,9 +90,7 @@ export function syncTemplatesRepo(): string {
         `Failed to clone templates repository ${TEMPLATES_REPO}: ${stderr || 'git clone failed'}`,
       )
     }
-  } else if (TEMPLATES_REPO === DEFAULT_TEMPLATES_REPO && !process.env.ELYMONO_TEMPLATES_DIR) {
-    // Only refresh when tracking the official remote repository. A cache that
-    // points at a local directory (or another repo) is used as-is.
+  } else if (TEMPLATES_REPO === DEFAULT_TEMPLATES_REPO) {
     const result = Bun.spawnSync(
       ['git', '-C', repoDir, 'fetch', '--depth', '1', 'origin', TEMPLATES_BRANCH],
       { stdout: 'pipe', stderr: 'pipe' },

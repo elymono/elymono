@@ -6,6 +6,9 @@ import type { Toolbox } from '@visulima/cerebro'
 import { createTable } from '@visulima/tabular'
 import { bold, dim } from '@visulima/colorize'
 import { listTemplates, readTemplateIndex, syncTemplatesRepo } from '../templates/registry.js'
+import { readRegistryIndex } from '../registry/modules.js'
+import { readStackFile } from '../utils/stack.js'
+import { findProjectRoot } from '../utils/project.js'
 import { banner, fail } from '../ui/banner.js'
 
 async function handler({ logger }: Toolbox): Promise<void> {
@@ -49,8 +52,37 @@ async function handler({ logger }: Toolbox): Promise<void> {
     logger.log(starterTable.toString())
   }
 
+  // Module registry (official registry + any registries from elymono.stack.json)
+  const moduleIds = new Set<string>()
+  const moduleRows: Array<[string, string, string, string]> = []
+  let registry = 'https://elymono.dev/r'
+  try {
+    const projectRoot = findProjectRoot()
+    if (projectRoot) registry = readStackFile(projectRoot)?.registries.default ?? registry
+  } catch {
+    /* no project context */
+  }
+  try {
+    const index = readRegistryIndex(registry)
+    for (const mod of index.modules ?? []) {
+      if (moduleIds.has(mod.id)) continue
+      moduleIds.add(mod.id)
+      moduleRows.push([mod.id, mod.version ?? '', mod.title ?? '', mod.description ?? ''])
+    }
+  } catch {
+    /* registry unavailable — still show the section */
+  }
+  if (moduleRows.length > 0) {
+    logger.log('')
+    logger.log(bold('Modules'))
+    const moduleTable = createTable({ showHeader: true })
+    moduleTable.setHeaders(['ID', 'Version', 'Title', 'Description'])
+    for (const row of moduleRows) moduleTable.addRow([...row])
+    logger.log(moduleTable.toString())
+  }
+
   logger.log('')
-  logger.log(dim('Use `elymono create <name> --stack saas` to start with a SaaS stack.'))
+  logger.log(dim('Use `elymono create <name> --stack <stack>` to start with a starter stack.'))
 }
 
 export default handler
