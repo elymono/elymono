@@ -2,8 +2,9 @@
 // @elymono/logger — Logger Module powered by @visulima/pail
 // ============================================================
 
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { createPail, type Pail } from '@visulima/pail'
-import { pailPlugin, useLogger as pailUseLogger } from '@visulima/pail/middleware/elysia'
+import { createWideEvent, type WideEvent } from '@visulima/pail/wide-event'
 import { defineModule, defineProvider } from '@elymono/core'
 import type { AppModule } from '@elymono/core'
 
@@ -66,6 +67,118 @@ function createLoggerInstance(config: LoggerConfig): Pail {
   })
 }
 
+// ─── Request Middleware ─────────────────────────────────────
+
+/** Headers never copied into the request log (they carry credentials). */
+const SENSITIVE_HEADERS = new Set(['authorization', 'cookie', 'proxy-authorization', 'set-cookie', 'x-api-key', 'x-auth-token'])
+
+/** Convert pail's glob pattern (`*`, `**`, `?`) into a RegExp. */
+function globToRegex(pattern: string): RegExp {
+  let source = '^'
+  for (let i = 0; i < pattern.length; i++) {
+    const char = pattern[i]!
+    if (char === '*' && pattern[i + 1] === '*') {
+      i++
+      if (pattern[i + 1] === '/') i++
+      source += '.*'
+    } else if (char === '*') {
+      source += '[^/]*'
+    } else if (char === '?') {
+      source += '[^/]'
+    } else {
+      source += char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    }
+  }
+  return new RegExp(`${source}$`)
+}
+
+const globCache = new Map<string, RegExp>()
+
+function matchesPattern(path: string, pattern: string): boolean {
+  let regex = globCache.get(pattern)
+  if (!regex) {
+    regex = globToRegex(pattern)
+    globCache.set(pattern, regex)
+  }
+  return regex.test(path)
+}
+
+function shouldLog(path: string, include?: string[], exclude?: string[]): boolean {
+  if (exclude?.some((pattern) => matchesPattern(path, pattern))) return false
+  if (!include?.length) return true
+  return include.some((pattern) => matchesPattern(path, pattern))
+}
+
+function extractSafeHeaders(headers: Headers): Record<string, string> {
+  const safe: Record<string, string> = {}
+  headers.forEach((value, key) => {
+    if (!SENSITIVE_HEADERS.has(key.toLowerCase())) safe[key.toLowerCase()] = value
+  })
+  return safe
+}
+
+const requestStorage = new AsyncLocalStorage<WideEvent>()
+
+/**
+ * Request-scoped wide-event logging, written against Elysia 2's hook API
+ * (`derive('global', fn)` instead of the 1.x `derive({ as: 'global' }, fn)`).
+ *
+ * @visulima/pail/middleware/elysia still uses the 1.x `{ as }` option, which
+ * Elysia 2.0 flags as deprecated, so the middleware lives here instead.
+ */
+function createRequestLoggerPlugin(rootLogger: Pail, config: LoggerConfig) {
+  // Elysia is an optional peer: resolve at runtime, not at import time.
+  const { Elysia } = require('elysia') as typeof import('elysia')
+  const app = new Elysia()
+  const state = new WeakMap<Request, { event: WideEvent; finish: (options?: { status?: number; error?: Error }) => void }>()
+
+  app.derive('global', ({ request }: { request: Request }) => {
+    const url = new URL(request.url)
+    const path = url.pathname
+    const method = request.method
+
+    if (!shouldLog(path, config.includeRoutes, config.excludeRoutes)) {
+      return { log: undefined as unknown as WideEvent }
+    }
+
+    const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID()
+    const event = createWideEvent({
+      name: `${method} ${path}`,
+      pail: rootLogger as never,
+      autoEmit: false,
+    })
+    event.set({
+      method,
+      path,
+      requestId,
+      headers: extractSafeHeaders(request.headers),
+    })
+
+    let emitted = false
+    const finish = (options: { status?: number; error?: Error } = {}) => {
+      if (emitted) return
+      emitted = true
+      if (options.error) event.error('unhandled error', options.error)
+      event.finish({ status: options.status ?? 200 })
+    }
+
+    state.set(request, { event, finish })
+    requestStorage.enterWith(event)
+    return { log: event }
+  })
+
+  app.onAfterHandle('global', ({ request, set }: any) => {
+    const status = typeof set.status === 'number' ? set.status : 200
+    state.get(request)?.finish({ status })
+  })
+
+  app.onError('global', ({ request, error }: any) => {
+    state.get(request)?.finish({ error: error instanceof Error ? error : new Error(String(error)) })
+  })
+
+  return app
+}
+
 // ─── Module Factory ─────────────────────────────────────────
 
 /**
@@ -100,23 +213,7 @@ export function createLoggerModule(config: LoggerConfig = {}): AppModule {
       }),
     ],
 
-    routes: () => {
-      // Import Elysia dynamically to avoid hard dependency at module level
-      const { Elysia } = require('elysia') as typeof import('elysia')
-      const app = new Elysia()
-
-      // Type cast: Pail's ServerType and BrowserType union doesn't match
-      // pailPlugin's expected PailLike at compile time, but runtime behavior
-      // is correct on Bun (server environment).
-      const pluginOptions = {
-        pail: rootLogger as unknown as Parameters<typeof pailPlugin>[1]['pail'],
-        exclude: config.excludeRoutes,
-        include: config.includeRoutes,
-      }
-      pailPlugin(app as unknown as Parameters<typeof pailPlugin>[0], pluginOptions)
-
-      return app
-    },
+    routes: () => createRequestLoggerPlugin(rootLogger, config),
 
     onInit: () => {
       rootLogger.info(`Logger initialized (level=${resolveLevel(config)})`)
@@ -133,7 +230,12 @@ export function createLoggerModule(config: LoggerConfig = {}): AppModule {
 /**
  * Access the current request-scoped logger from anywhere in the async call stack.
  * Only works within a request context (after LoggerModule is installed).
- *
- * Re-exported from @visulima/pail/middleware/elysia for convenience.
  */
-export const useLogger = pailUseLogger
+export const useLogger = (): WideEvent => {
+  const store = requestStorage.getStore()
+  if (!store) {
+    throw new Error('[elymono/logger] useLogger() called outside of a request context (LoggerModule not installed?)')
+  }
+  return store
+}
+
