@@ -132,14 +132,12 @@ function createRequestLoggerPlugin(rootLogger: Pail, config: LoggerConfig) {
   const app = new Elysia()
   const state = new WeakMap<Request, { event: WideEvent; finish: (options?: { status?: number; error?: Error }) => void }>()
 
-  app.derive('global', ({ request }: { request: Request }) => {
+  function startEvent(request: Request): WideEvent | undefined {
     const url = new URL(request.url)
     const path = url.pathname
     const method = request.method
 
-    if (!shouldLog(path, config.includeRoutes, config.excludeRoutes)) {
-      return { log: undefined as unknown as WideEvent }
-    }
+    if (!shouldLog(path, config.includeRoutes, config.excludeRoutes)) return undefined
 
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID()
     const event = createWideEvent({
@@ -164,16 +162,31 @@ function createRequestLoggerPlugin(rootLogger: Pail, config: LoggerConfig) {
 
     state.set(request, { event, finish })
     requestStorage.enterWith(event)
+    return event
+  }
+
+  // onRequest is the only hook that runs for every request — including
+  // 404s from unmatched routes, which never reach derive/handlers.
+  app.onRequest(({ request }: { request: Request }) => {
+    startEvent(request)
+  })
+
+  // derive exposes the event on the handler context as `log` (same shape
+  // pail's middleware offered: `({ log }) => log.set(...)`).
+  app.derive('global', ({ request }: { request: Request }) => {
+    let event = state.get(request)?.event
+    if (!event) event = startEvent(request)
     return { log: event }
   })
 
-  app.onAfterHandle('global', ({ request, set }: any) => {
-    const status = typeof set.status === 'number' ? set.status : 200
+  // onAfterResponse sees every path (including 404/500). set.status carries
+  // the handler's status (undefined means 200); mounted handlers that return
+  // a Response bypass set.status, so fall back to the response's status.
+  app.onAfterResponse('global', ({ request, set, responseValue }: any) => {
+    const status = typeof set.status === 'number'
+      ? set.status
+      : responseValue instanceof Response ? responseValue.status : 200
     state.get(request)?.finish({ status })
-  })
-
-  app.onError('global', ({ request, error }: any) => {
-    state.get(request)?.finish({ error: error instanceof Error ? error : new Error(String(error)) })
   })
 
   return app

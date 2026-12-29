@@ -146,8 +146,21 @@ export function createAuthModule(config: AuthModuleConfig): AppModule {
     ],
 
     routes: () => {
+      // Better Auth's handler expects the full `/api/auth/...` path. Elysia 2's
+      // `.mount('/api/auth', handler)` strips the mount prefix from
+      // request.url, so restore it before handing the request to Better Auth.
+      // (A bare `.mount(handler)` would be a catch-all `/*` route that
+      // swallows every unmatched path, including 404s; `.all('/api/auth/*')`
+      // would hand Better Auth a body Elysia already read.)
+      const authHandler = authInstance.handler
+      const mountAuth = (request: Request) => {
+        const url = new URL(request.url)
+        const full = new URL(request.url)
+        full.pathname = `/api/auth${url.pathname === '/' ? '' : url.pathname}`
+        return authHandler(new Request(full, request))
+      }
       const app = new Elysia({ name: 'auth-routes' })
-        .mount(authInstance.handler)
+        .mount('/api/auth', mountAuth)
         // Current-user endpoint used by the web shell. Ships with the auth
         // package so a fresh project can render without any module installed.
         .get('/api/me', async ({ request: { headers } }) => {
