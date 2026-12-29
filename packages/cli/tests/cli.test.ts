@@ -121,7 +121,7 @@ describe('create command', () => {
     expect(exitCode).toBe(0)
 
     expect(existsSync(join(dir, 'package.json'))).toBe(true)
-    expect(existsSync(join(dir, 'tsconfig.base.json'))).toBe(true)
+    expect(existsSync(join(dir, 'tsconfig.json'))).toBe(true)
     expect(existsSync(join(dir, '.gitignore'))).toBe(true)
     expect(existsSync(join(dir, 'apps/api/src/app.ts'))).toBe(true)
     expect(existsSync(join(dir, 'apps/api/src/modules/hello/index.ts'))).toBe(true)

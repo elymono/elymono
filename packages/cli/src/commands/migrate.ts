@@ -27,8 +27,11 @@ async function handler({ logger }: Toolbox): Promise<void> {
   }
 
   const spinner = createSpinner('Generating migrations with drizzle-kit...').start()
-  const gen = Bun.spawn(['bunx', 'drizzle-kit', 'generate', '--config', 'packages/db/drizzle.config.ts'], {
-    cwd: projectRoot,
+  // drizzle-kit resolves drizzle-orm from its own working directory. Under
+  // Bun workspaces the dependency lives in packages/db's node_modules, so
+  // run it from there; drizzle.config.ts resolves its paths from the file.
+  const gen = Bun.spawn(['bunx', 'drizzle-kit', 'generate', '--config', 'drizzle.config.ts'], {
+    cwd: `${projectRoot}/packages/db`,
     stdio: ['inherit', 'pipe', 'pipe'],
   })
   const genOut = await new Response(gen.stderr).text()
