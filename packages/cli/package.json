@@ -1,6 +1,6 @@
 {
   "name": "@elymono/create-stack",
-  "version": "0.1.3+2026.12.29",
+  "version": "0.1.4+2026.12.29",
   "type": "module",
   "bin": {
     "elymono": "./src/cli.ts"
