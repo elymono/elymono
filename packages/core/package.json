@@ -1,6 +1,6 @@
 {
   "name": "@elymono/core",
-  "version": "0.1.1+2026.12.28",
+  "version": "0.1.2+2026.12.29",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
