@@ -12,13 +12,13 @@
       "name": "@elymono/auth",
       "version": "0.1.3+2026.12.29",
       "dependencies": {
-        "better-auth": "~1.7.31",
+        "better-auth": "catalog:",
       },
       "devDependencies": {
         "@elymono/core": "workspace:*",
         "@elymono/logger": "workspace:*",
         "@types/bun": "catalog:",
-        "elysia": "^2.0.0-rc.13",
+        "elysia": "catalog:",
         "typescript": "catalog:",
       },
       "peerDependencies": {
@@ -34,12 +34,12 @@
       },
       "dependencies": {
         "@elymono/core": "^0.1.0",
-        "@visulima/boxen": "^6.0.1",
-        "@visulima/cerebro": "^4.0.7",
-        "@visulima/colorize": "^3.0.1",
-        "@visulima/fmt": "^4.0.0",
-        "@visulima/spinner": "^1.0.1",
-        "@visulima/tabular": "^4.1.0",
+        "@visulima/boxen": "catalog:",
+        "@visulima/cerebro": "catalog:",
+        "@visulima/colorize": "catalog:",
+        "@visulima/fmt": "catalog:",
+        "@visulima/spinner": "catalog:",
+        "@visulima/tabular": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -50,11 +50,11 @@
       "name": "@elymono/core",
       "version": "0.1.3+2026.12.29",
       "dependencies": {
-        "@inferdi/elysia2": "^7.0.1",
-        "@inferdi/inferdi": "^7.0.1",
-        "elysia": "^2.0.0-rc.13",
-        "typebox": "^1.4.12",
-        "typebox-standard-schema": "^0.6.0",
+        "@inferdi/elysia2": "catalog:",
+        "@inferdi/inferdi": "catalog:",
+        "elysia": "catalog:",
+        "typebox": "catalog:",
+        "typebox-standard-schema": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -79,12 +79,12 @@
       "name": "@elymono/logger",
       "version": "0.1.3+2026.12.29",
       "dependencies": {
-        "@visulima/pail": "latest",
+        "@visulima/pail": "catalog:",
       },
       "devDependencies": {
         "@elymono/core": "workspace:*",
         "@types/bun": "catalog:",
-        "elysia": "^2.0.0-rc.13",
+        "elysia": "catalog:",
         "typescript": "catalog:",
       },
       "peerDependencies": {
@@ -98,7 +98,20 @@
     },
   },
   "catalog": {
+    "@inferdi/elysia2": "^7.0.1",
+    "@inferdi/inferdi": "^7.0.1",
     "@types/bun": "1.5.0",
+    "@visulima/boxen": "^6.0.1",
+    "@visulima/cerebro": "^4.0.7",
+    "@visulima/colorize": "^3.0.1",
+    "@visulima/fmt": "^4.0.0",
+    "@visulima/pail": "latest",
+    "@visulima/spinner": "^1.0.1",
+    "@visulima/tabular": "^4.1.0",
+    "better-auth": "~1.7.31",
+    "elysia": "^2.0.0-rc.13",
+    "typebox": "^1.4.12",
+    "typebox-standard-schema": "^0.6.0",
     "typescript": ">=5.7",
   },
   "packages": {

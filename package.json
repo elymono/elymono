@@ -12,7 +12,20 @@
     ],
     "catalog": {
       "@types/bun": "1.5.0",
-      "typescript": ">=5.7"
+      "typescript": ">=5.7",
+      "elysia": "^2.0.0-rc.13",
+      "better-auth": "~1.7.31",
+      "@inferdi/elysia2": "^7.0.1",
+      "@inferdi/inferdi": "^7.0.1",
+      "typebox": "^1.4.12",
+      "typebox-standard-schema": "^0.6.0",
+      "@visulima/pail": "latest",
+      "@visulima/boxen": "^6.0.1",
+      "@visulima/cerebro": "^4.0.7",
+      "@visulima/colorize": "^3.0.1",
+      "@visulima/fmt": "^4.0.0",
+      "@visulima/spinner": "^1.0.1",
+      "@visulima/tabular": "^4.1.0"
     }
   },
   "scripts": {

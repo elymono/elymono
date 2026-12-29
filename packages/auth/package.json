@@ -12,7 +12,7 @@
     "typecheck": "bun x tsc --noEmit"
   },
   "dependencies": {
-    "better-auth": "~1.7.31"
+    "better-auth": "catalog:"
   },
   "peerDependencies": {
     "@elymono/core": "^0.1.0",
@@ -21,7 +21,7 @@
   "devDependencies": {
     "@elymono/core": "workspace:*",
     "@elymono/logger": "workspace:*",
-    "elysia": "^2.0.0-rc.13",
+    "elysia": "catalog:",
     "@types/bun": "catalog:",
     "typescript": "catalog:"
   }

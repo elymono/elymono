@@ -12,11 +12,11 @@
     "typecheck": "bun x tsc --noEmit"
   },
   "dependencies": {
-    "@inferdi/elysia2": "^7.0.1",
-    "@inferdi/inferdi": "^7.0.1",
-    "elysia": "^2.0.0-rc.13",
-    "typebox": "^1.4.12",
-    "typebox-standard-schema": "^0.6.0"
+    "@inferdi/elysia2": "catalog:",
+    "@inferdi/inferdi": "catalog:",
+    "elysia": "catalog:",
+    "typebox": "catalog:",
+    "typebox-standard-schema": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "catalog:"

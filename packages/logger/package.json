@@ -12,7 +12,7 @@
     "typecheck": "bun x tsc --noEmit"
   },
   "dependencies": {
-    "@visulima/pail": "latest"
+    "@visulima/pail": "catalog:"
   },
   "peerDependencies": {
     "@elymono/core": "^0.1.0",
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@elymono/core": "workspace:*",
-    "elysia": "^2.0.0-rc.13",
+    "elysia": "catalog:",
     "@types/bun": "catalog:",
     "typescript": "catalog:"
   }
