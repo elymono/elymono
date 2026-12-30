@@ -24,7 +24,7 @@ import { join, resolve } from 'node:path'
 const ROOT = resolve(import.meta.dir, '..')
 const SCOPE = '@elymono'
 /** 发布时按依赖顺序 */
-const PUBLISH_ORDER = ['core', 'logger', 'auth', 'database', 'cli']
+const PUBLISH_ORDER = ['core', 'schema', 'logger', 'auth', 'database', 'worker', 'cli']
 /** private 包不发布，但版本号跟着走 */
 const ALL_PACKAGES = [...PUBLISH_ORDER, 'tsconfig']
 

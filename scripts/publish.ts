@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dir, '..')
 /** 发布时按依赖顺序 */
-const PUBLISH_ORDER = ['core', 'logger', 'auth', 'database', 'cli']
+const PUBLISH_ORDER = ['core', 'schema', 'logger', 'auth', 'database', 'worker', 'cli']
 
 function main(): void {
   const dryRun = process.argv.includes('--dry-run')
