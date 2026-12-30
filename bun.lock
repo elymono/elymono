@@ -10,7 +10,7 @@
     },
     "packages/auth": {
       "name": "@elymono/auth",
-      "version": "0.1.3+2026.12.29",
+      "version": "0.1.4+2026.12.29",
       "dependencies": {
         "better-auth": "catalog:",
       },
@@ -28,7 +28,7 @@
     },
     "packages/cli": {
       "name": "@elymono/create-stack",
-      "version": "0.1.3+2026.12.29",
+      "version": "0.1.4+2026.12.29",
       "bin": {
         "elymono": "./src/cli.ts",
       },
@@ -48,7 +48,7 @@
     },
     "packages/core": {
       "name": "@elymono/core",
-      "version": "0.1.3+2026.12.29",
+      "version": "0.1.4+2026.12.29",
       "dependencies": {
         "@inferdi/elysia2": "catalog:",
         "@inferdi/inferdi": "catalog:",
@@ -65,7 +65,7 @@
     },
     "packages/database": {
       "name": "@elymono/database",
-      "version": "0.1.3+2026.12.29",
+      "version": "0.1.4+2026.12.29",
       "devDependencies": {
         "@elymono/core": "workspace:*",
         "@types/bun": "catalog:",
@@ -77,7 +77,7 @@
     },
     "packages/logger": {
       "name": "@elymono/logger",
-      "version": "0.1.3+2026.12.29",
+      "version": "0.1.4+2026.12.29",
       "dependencies": {
         "@visulima/pail": "catalog:",
       },
@@ -92,9 +92,21 @@
         "elysia": ">=2.0.0-rc.7",
       },
     },
+    "packages/schema": {
+      "name": "@elymono/schema",
+      "version": "0.1.4+2026.12.29",
+      "dependencies": {
+        "elysia": "catalog:",
+        "typebox": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "packages/tsconfig": {
       "name": "@elymono/tsconfig",
-      "version": "0.1.3+2026.12.29",
+      "version": "0.1.4+2026.12.29",
     },
   },
   "catalog": {
@@ -142,6 +154,8 @@
     "@elymono/database": ["@elymono/database@workspace:packages/database"],
 
     "@elymono/logger": ["@elymono/logger@workspace:packages/logger"],
+
+    "@elymono/schema": ["@elymono/schema@workspace:packages/schema"],
 
     "@elymono/tsconfig": ["@elymono/tsconfig@workspace:packages/tsconfig"],
 

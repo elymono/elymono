@@ -1,7 +1,7 @@
 # Documentation Architecture — 官方文档结构
 
 > 状态：设计稿（Phase 10 Step 2），尚未实施（`docs/` 目前只有本设计/报告目录，`scripts/docs-check.ts` 不存在）。
-> 校准（2026-12-28）：官方包版本为 SemVer + 日期 build metadata（`0.1.0+YYYY.M.D`），官方包之间的依赖写 `^0.1.0` 范围；第三方依赖用范围版本。
+> 校准（2026-12-29）：官方包版本为 SemVer + 日期 build metadata（`MAJOR.MINOR.PATCH+YYYY.M.D`），官方包之间的依赖写 `^0.2.0` 范围；第三方依赖用范围版本。
 
 ## 1. 目标
 
@@ -192,13 +192,3 @@ R1 让文档无法与真实代码漂移：改代码不改文档，检查即失�
 - Guides 中的完整代码与模板文件同源，通过 `file=` 引用模板内容时，模板路径作为 `file=` 的值（例如 `file=template/fullstack/src/modules/posts/posts.routes.ts`）。模板文件本身受 R3 约束，可直接引用。
 - 模板 README 是项目内的入口，指向文档站点的对应页面。
 - 文档描述的依赖版本从 `versions.json` 读取，由 `version-check` 保证一致。
-
-## 7. 不做的事
-
-| 不做 | 理由 |
-|---|---|
-| VitePress / Docusaurus / Nextra 等文档站 | 引入依赖与构建链，Phase 10 不需要 |
-| API 文档自动生成（TypeDoc） | 手工 reference + R4 校验即可 |
-| 多语言 | 先保证一份准确 |
-| 多版本文档 | 版本号随 SemVer（patch/minor/major）前进，文档随仓库前进；旧版本以 release notes 为准 |
-| 复制 Elysia / Better Auth / Drizzle 官方文档 | 链接即可 |

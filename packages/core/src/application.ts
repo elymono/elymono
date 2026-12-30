@@ -4,11 +4,20 @@
 
 import { Elysia, type AnyElysia } from 'elysia'
 import { Container, type Lifetime } from '@inferdi/inferdi'
-import { inferdiElysia, type InferdiRoot } from '@inferdi/elysia2'
+import { inferdiElysia } from '@inferdi/elysia2'
 import type { AppModule } from './module.js'
 import { sortModules } from './module.js'
+import { createEventBus, EVENT_BUS_KEY, type EventBus, createOutbox, OUTBOX_KEY } from './events.js'
 import type { ProviderDef } from './provider.js'
 import { loadConfig, type AppConfig, type ConfigLoadOptions, type DefaultScopeInputs } from './config.js'
+import type { RegistryOf } from './module.js'
+import type {
+  ProviderRegistry,
+  RegistryKeys,
+  RegistryMismatch,
+  RegistryValueAt,
+  SyncRegistryKeys,
+} from './registry.js'
 
 // ─── State Machine ───────────────────────────────────────────
 
@@ -23,8 +32,8 @@ export enum AppState {
 
 // ─── Application Options ────────────────────────────────────
 
-export interface AppOptions {
-  modules?: AppModule[]
+export interface AppOptions<Modules extends readonly AppModule[] = readonly AppModule[]> {
+  modules?: Modules
   config?: Partial<AppConfig>
   configKey?: string
   /** Configuration load options (config dir, environment, schema) */
@@ -34,38 +43,90 @@ export interface AppOptions {
 // ─── Typed Container Interface ──────────────────────────────
 
 /**
- * The container interface exposed to application code.
- * Uses InferDI's structural InferdiRoot for adapter compatibility,
- * plus get/getAsync/dispose for direct access.
+ * Value returned by `container.get(key)` for a registry key. For a widened
+ * `ProviderRegistry` (no static keys) the value is `unknown`.
  */
-export interface AppContainer extends InferdiRoot {
-  get(key: string): unknown
-  getAsync(key: string): Promise<unknown>
+type ResolvedValue<R extends ProviderRegistry, K extends string> = string extends keyof R
+  ? unknown
+  : RegistryValueAt<R, K>
+
+/** Keys accepted by `container.get`: exact sync keys for typed registries, any string for `ProviderRegistry`. */
+type SyncKeyOf<R extends ProviderRegistry> = { get<K extends (string extends keyof R ? string : SyncRegistryKeys<R>)>(key: K): ResolvedValue<R, K> }
+
+/** Keys accepted by `container.getAsync`: all registry keys for typed registries, any string for `ProviderRegistry`. */
+type AsyncKeyOf<R extends ProviderRegistry> = { getAsync<K extends (string extends keyof R ? string : RegistryKeys<R>)>(key: K): Promise<ResolvedValue<R, K>> }
+
+/**
+ * A request-scoped container view bound to `ctx.di.scope`.
+ * `get` only accepts synchronous keys; asynchronous services require `getAsync`.
+ */
+export type TypedScope<R extends ProviderRegistry = ProviderRegistry> = SyncKeyOf<R> & AsyncKeyOf<R> & {
+  dispose(): Promise<void>
+}
+
+/**
+ * The typed container view exposed to application code.
+ * Extends InferdiRoot structurally so it can be handed to `inferdiElysia`, and
+ * carries the application's Provider Registry so `get`/`getAsync` resolve to
+ * the exact service type declared by the providing module.
+ */
+export type AppContainer<R extends ProviderRegistry = ProviderRegistry> = SyncKeyOf<R> & AsyncKeyOf<R> & {
+  createScope(): TypedScope<R>
   dispose(): Promise<void>
   readonly disposed: boolean
 }
 
 // ─── Application Handle ─────────────────────────────────────
 
-export interface AppHandle {
+export interface AppHandle<R extends ProviderRegistry = ProviderRegistry> {
   readonly state: AppState
   readonly elysia: AnyElysia
-  readonly container: AppContainer
+  readonly container: AppContainer<R>
   listen(port?: number): Promise<void>
   close(): Promise<void>
 }
 
+/**
+ * A widened application handle for code that does not know the concrete
+ * registry (e.g. shared test helpers). Handles of any typed app are
+ * assignable to it, and `container.get` returns `unknown`.
+ */
+export type AnyAppHandle = Omit<AppHandle<ProviderRegistry>, 'container'> & { readonly container: AppContainer }
+
 // ─── defineApp ───────────────────────────────────────────────
 
-export function defineApp(options: AppOptions = {}): AppHandle {
+/**
+ * Compile-time gate for the provider registry. A valid registry produces the
+ * normal `AppOptions<Modules>`; missing dependencies, duplicate provider keys
+ * or imported modules with providers not listed in `modules` make the option
+ * type describe the problem so the `defineApp` call fails to type-check.
+ */
+type RegistryChecked<Modules extends readonly AppModule[]> = AppOptions<Modules> & (
+  RegistryMismatch<Modules, RegistryOf<Modules>> extends infer M
+    ? [M] extends [never] ? unknown : M
+    : unknown
+)
+
+/**
+ * Define the application. `Modules` stays a `const` tuple, so every module's
+ * providers are inferred into the Provider Registry carried by the returned
+ * `AppHandle`. Registry errors are reported at compile time via `options`.
+ *
+ * At runtime the registry is still built by InferDI; the type layer only
+ * validates and types `container.get` / `getAsync`.
+ */
+export function defineApp<const Modules extends readonly AppModule[] = readonly []>(
+  options: RegistryChecked<Modules> = {} as RegistryChecked<Modules>,
+): AppHandle<RegistryOf<Modules>> {
+  const opts = options as AppOptions<Modules>
   let state = AppState.Created
   let elysiaApp: AnyElysia | undefined
-  let rootContainer: AppContainer | undefined
+  let rootContainer: unknown
   let sortedModules: AppModule[] = []
   let initPromise: Promise<void> | null = null
   let closePromise: Promise<void> | null = null
 
-  const configKey = options.configKey ?? 'app.config'
+  const configKey = opts.configKey ?? 'app.config'
 
   async function initialize(): Promise<void> {
     if (state !== AppState.Created && state !== AppState.Failed) {
@@ -79,13 +140,13 @@ export function defineApp(options: AppOptions = {}): AppHandle {
     try {
       // 1. Load config (async to support config file imports)
       const configResult = await loadConfig({
-        ...options.configOptions,
-        overrides: options.config,
+        ...opts.configOptions,
+        overrides: opts.config,
       })
       const config = configResult.config
 
       // 2. Sort modules
-      sortedModules = sortModules(options.modules ?? [])
+      sortedModules = sortModules(opts.modules ?? [])
 
       // 3. Build root container
       //
@@ -109,6 +170,10 @@ export function defineApp(options: AppOptions = {}): AppHandle {
         // Register config
         current = registerProvider(current, { key: configKey, useValue: config })
 
+        // Register the EventBus singleton (in-memory MVP; swappable via adapter).
+        current = registerProvider(current, { key: EVENT_BUS_KEY, useValue: createEventBus() })
+        current = registerProvider(current, { key: OUTBOX_KEY, useValue: createOutbox() })
+
         // Register all module providers
         for (const mod of sortedModules) {
           for (const provider of mod.providers ?? []) {
@@ -119,7 +184,7 @@ export function defineApp(options: AppOptions = {}): AppHandle {
         return current as typeof c
       })
 
-      rootContainer = root as unknown as AppContainer
+      rootContainer = root
 
       // 4. Create Elysia app with InferDI plugin
       // After .use(inferdiElysia()), Elysia's type includes DI context decorations
@@ -146,6 +211,29 @@ export function defineApp(options: AppOptions = {}): AppHandle {
         }
       }
 
+      // 5b. Wire Event System: register published schemas + subscriptions.
+      const eventBus = (rootContainer as AppContainer).get(EVENT_BUS_KEY) as EventBus
+      for (const mod of sortedModules) {
+        // Register published event schemas.
+        for (const [event, schema] of Object.entries(mod.events?.publishes ?? {})) {
+          eventBus.registerSchema(event, schema)
+        }
+      }
+      for (const mod of sortedModules) {
+        for (const sub of mod.events?.subscribes ?? []) {
+          if (sub.handler) {
+            eventBus.on(sub.event, sub.handler)
+          } else if (sub.factory) {
+            const container = rootContainer as AppContainer
+            const deps: Record<string, unknown> = {}
+            for (const key of sub.deps ?? []) {
+              deps[key] = await container.getAsync(key)
+            }
+            eventBus.on(sub.event, sub.factory(deps))
+          }
+        }
+      }
+
       // 6. Run module init hooks
       for (const mod of sortedModules) {
         if (mod.onInit) {
@@ -167,7 +255,7 @@ export function defineApp(options: AppOptions = {}): AppHandle {
       }
 
       if (rootContainer) {
-        try { await rootContainer.dispose() } catch { /* best effort */ }
+        try { await (rootContainer as AppContainer).dispose() } catch { /* best effort */ }
         rootContainer = undefined
       }
       elysiaApp = undefined
@@ -198,7 +286,7 @@ export function defineApp(options: AppOptions = {}): AppHandle {
       initPromise = null
     }
 
-    const config = rootContainer!.get(configKey) as AppConfig
+    const config = (rootContainer as AppContainer).get(configKey) as AppConfig
     const actualPort = port ?? config.server?.port ?? 3000
     const host = config.server?.host ?? '0.0.0.0'
 
@@ -260,8 +348,14 @@ export function defineApp(options: AppOptions = {}): AppHandle {
       }
     }
 
+    // Clear event subscriptions before tearing down providers.
+    try {
+      const eb = (rootContainer as AppContainer).get(EVENT_BUS_KEY) as EventBus | undefined
+      eb?.clear()
+    } catch { /* best effort */ }
+
     if (rootContainer) {
-      try { await rootContainer.dispose() } catch (err) {
+      try { await (rootContainer as AppContainer).dispose() } catch (err) {
         console.error('[ElysiaStack] Container dispose failed:', err)
       }
     }
@@ -277,7 +371,7 @@ export function defineApp(options: AppOptions = {}): AppHandle {
     },
     get container() {
       if (!rootContainer) throw new Error(`Container not available in state '${state}'`)
-      return rootContainer
+      return rootContainer as AppContainer<RegistryOf<Modules>>
     },
     listen,
     close,
@@ -295,7 +389,7 @@ export function defineApp(options: AppOptions = {}): AppHandle {
  */
 interface RegistrationMethods {
   registerValue(key: string, value: unknown): unknown
-  registerFactory(key: string, factory: (resolver: unknown) => unknown, deps?: readonly string[], lifetime?: Lifetime): unknown
+  registerFactory(key: string, factory: (...args: never[]) => unknown, deps?: readonly string[], lifetime?: Lifetime): unknown
   registerAsyncFactory(key: string, factory: (...args: unknown[]) => Promise<unknown>, deps: readonly string[], lifetime?: Lifetime): unknown
   registerClass(key: string, ctor: new (...args: unknown[]) => unknown, deps: readonly string[], lifetime?: Lifetime): unknown
 }
@@ -312,7 +406,7 @@ function registerProvider(c: unknown, provider: ProviderDef): unknown {
   const { key, scope = 'singleton', deps } = provider
   const container = c as RegistrationMethods
 
-  if (provider.useValue !== undefined) {
+  if (Object.hasOwn(provider, 'useValue')) {
     return container.registerValue(key, provider.useValue)
   } else if (provider.useAsyncFactory) {
     return container.registerAsyncFactory(key, provider.useAsyncFactory, deps ?? [], scope)

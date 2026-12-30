@@ -4,7 +4,7 @@
 
 import { describe, test, expect, afterEach } from 'bun:test'
 import { defineApp, defineModule, defineProvider, sortModules, AppState } from '../src/index.js'
-import type { AppHandle, AppModule } from '../src/index.js'
+import type { AnyAppHandle, AppModule } from '../src/index.js'
 
 // Track disposal order
 const disposalOrder: string[] = []
@@ -51,7 +51,7 @@ describe('sortModules', () => {
 // ─── Application Lifecycle Tests ────────────────────────────
 
 describe('Application Lifecycle', () => {
-  let app: AppHandle | undefined
+  let app: AnyAppHandle | undefined
 
   afterEach(async () => {
     if (app && app.state !== AppState.Stopped) {
@@ -200,7 +200,7 @@ describe('Application Lifecycle', () => {
 // ─── Provider Tests ─────────────────────────────────────────
 
 describe('Provider', () => {
-  let app: AppHandle | undefined
+  let app: AnyAppHandle | undefined
 
   afterEach(async () => {
     if (app && app.state !== AppState.Stopped) {
@@ -277,12 +277,32 @@ describe('Provider', () => {
       defineProvider({ key: 'multi', useValue: 42, useFactory: () => 43 })
     }).toThrow(/must have exactly one.*found 2/)
   })
+
+  test('allows useValue without scope', () => {
+    expect(() => defineProvider({ key: 'val.noscope', useValue: 42 })).not.toThrow()
+  })
+
+  test('allows useValue with singleton scope', () => {
+    expect(() => defineProvider({ key: 'val.singleton', useValue: 42, scope: 'singleton' })).not.toThrow()
+  })
+
+  test('rejects useValue with scoped scope', () => {
+    expect(() => {
+      defineProvider({ key: 'val.scoped', useValue: 42, scope: 'scoped' })
+    }).toThrow(/useValue providers only support singleton scope/)
+  })
+
+  test('rejects useValue with transient scope', () => {
+    expect(() => {
+      defineProvider({ key: 'val.transient', useValue: 42, scope: 'transient' })
+    }).toThrow(/useValue providers only support singleton scope/)
+  })
 })
 
 // ─── HTTP Integration Tests ─────────────────────────────────
 
 describe('HTTP Integration', () => {
-  let app: AppHandle | undefined
+  let app: AnyAppHandle | undefined
   let port: number
 
   afterEach(async () => {
@@ -325,7 +345,7 @@ describe('HTTP Integration', () => {
 // ─── Concurrency & Edge Case Tests ──────────────────────────
 
 describe('Concurrency Safety', () => {
-  let app: AppHandle | undefined
+  let app: AnyAppHandle | undefined
 
   afterEach(async () => {
     if (app && app.state !== AppState.Stopped) {
@@ -393,7 +413,7 @@ describe('Concurrency Safety', () => {
       onInit: () => { throw new Error('b init failed') },
     })
 
-    app = defineApp({ modules: [b], config: { server: { port: 0 } } })
+    app = defineApp({ modules: [a, b], config: { server: { port: 0 } } })
     await expect(app.listen(0)).rejects.toThrow('b init failed')
     expect(app.state).toBe(AppState.Failed)
 

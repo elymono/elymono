@@ -1,5 +1,7 @@
 # Phase 4 Report — CLI & Project Scaffolding
 
+> 状态：历史报告（Phase 4 快照）。其中的内嵌模板 CLI 与 `cli-elysia/` 目录已不存在；当前 CLI 结构见 `docs/design/CLI_TEMPLATE_DESIGN.md`。
+
 ## 完成状态
 
 ✅ 所有目标已达成

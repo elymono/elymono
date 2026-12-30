@@ -1,5 +1,8 @@
 # CLAUDE.md
 
+
+- 不准多看，完成任务，不需要调研，除我我只有明确指示
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 > 注意：`docs/` 下的文档是各阶段的设计/报告快照，可能已落后于源码（尤其是 CLI 在最近几次提交后已改为远程模板仓库 + Cerebro）。**以源码为准**，冲突时以本文件和 `packages/*/src` 为准，并顺手修正文档。
@@ -40,7 +43,7 @@ bun run verify:templates         # 模板生成校验
 
 已知状态（2026-12-28 实测）：
 - `scripts/` 只有 `version-bump.ts` 与 `publish.ts`；根 `package.json` 里的 `version:sync`、`version:check`、`docs:check`、`verify:templates` 仍指向不存在的 `scripts/*.ts`。
-- `packages/cli/tests/cli.test.ts` 的 `generated project type-checks > created project passes tsc --noEmit` 需要能解析 `^0.1.0`（npm 上需已发布对应版本，或本地用 `file:` 覆盖）。
+- `packages/cli/tests/cli.test.ts` 的 `generated project type-checks > created project passes tsc --noEmit` 需要能解析 `^0.2.0`（npm 上需已发布对应版本，或本地用 `file:` 覆盖）。
 - `_archived/validation-app-legacy` 的测试引用已不存在的旧路径，必失败；不要改 `_archived/`。
 
 ## 架构
@@ -55,8 +58,8 @@ bun run verify:templates         # 模板生成校验
 @elymono/create-stack   elymono 二进制（`bun create @elymono/stack`）：create / add / remove / status / dev / build / start / gen / migrate / doctor / list
 ```
 
-- `core` 是唯一基础层；其它包用 `peerDependencies: {"@elymono/core": "^0.1.0"}` 声明（范围，发 patch/minor 不用改），只在 devDependencies 里用 `workspace:*` 做本地测试。
-- 官方包版本统一为 SemVer + 日期 build metadata（当前 `0.1.0+2026.12.28`，`versions.json` 的 `version` 与各包 `package.json` 一致），由 `bun run version:bump --write` 写入、`bun run publish:packages` 发布（`--tag latest`）；第三方依赖仍用范围版本（`^` / `~` / `latest`），不要求精确锁定。
+- `core` 是唯一基础层；其它包用 `peerDependencies: {"@elymono/core": "^0.2.0"}` 声明（范围，发 patch/minor 不用改），只在 devDependencies 里用 `workspace:*` 做本地测试。
+- 官方包版本统一为 SemVer + 日期 build metadata（当前 `0.2.0+2026.12.30`，`versions.json` 的 `version` 与各包 `package.json` 一致），由 `bun run version:bump --write` 写入、`bun run publish:packages` 发布（`--tag latest`）；第三方依赖仍用范围版本（`^` / `~` / `latest`），不要求精确锁定。
 - 所有包 `main`/`types` 直接指向 `./src/index.ts`，**不构建、不打包**，Bun 原生消费 TS。
 - 相对 import 带 `.js` 扩展名；源码**零 `any`**；`strict` + `noUncheckedIndexedAccess` + `moduleResolution: bundler`（继承 `packages/tsconfig/base.json`）。
 

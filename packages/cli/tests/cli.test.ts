@@ -57,15 +57,17 @@ describe('template registry', () => {
     expect(existsSync(join(apiDir, 'config/default.ts'))).toBe(true)
   })
 
-  test('template package.json uses ^0.1.0 for @elymono and exact third-party versions', () => {
+  test('template package.json uses ^0.2.0 for @elymono and exact third-party versions', () => {
     const pkg = JSON.parse(readFileSync(join(BASE_TEMPLATE_DIR, 'package.json'), 'utf-8')) as {
       dependencies?: Record<string, string>
       devDependencies?: Record<string, string>
     }
     const deps = { ...pkg.dependencies, ...pkg.devDependencies }
     for (const [key, version] of Object.entries(deps)) {
-      if (key.startsWith('@elymono/')) expect(version).toBe('^0.1.0')
-      else {
+      if (key.startsWith('@elymono/')) {
+        // Catalog-driven: workspace catalog pins the official range.
+        expect(version === '^0.2.0' || version === 'catalog:').toBe(true)
+      } else {
         expect(version).not.toContain('^')
         expect(version).not.toContain('~')
         expect(version).not.toBe('latest')
@@ -165,11 +167,10 @@ describe('create command', () => {
     }
     expect(pkg.type).toBe('module')
     expect(pkg.private).toBe(true)
-    expect(pkg.dependencies['@elymono/core']).toBe('^0.1.0')
-    expect(pkg.dependencies['elysia']).toBeDefined()
+    expect(pkg.dependencies['@elymono/core']).toBe('catalog:')
+    expect(pkg.dependencies['elysia']).toBe('catalog:')
     for (const [key, version] of Object.entries(pkg.dependencies)) {
-      if (key.startsWith('@elymono/')) expect(version).toMatch(/^\^/)
-      else expect(version).not.toMatch(/^[\^~]/)
+      expect(version).not.toMatch(/^[\^~]/)
       expect(version).not.toBe('latest')
     }
   })

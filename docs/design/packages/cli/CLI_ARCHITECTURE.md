@@ -1,5 +1,7 @@
 # CLI Architecture
 
+> 状态：已过期。本文描述的是最初的零依赖内嵌模板 CLI（`create`/`dev`/`build`/`start`），已被 `@visulima/cerebro` + 远程模板仓库 + 模块体系取代。当前实现以 `packages/cli/src` 为准，详见 `docs/design/CLI_TEMPLATE_DESIGN.md` §0。
+
 ## 概述
 
 Elymono CLI (`@elymono/create-stack`) 提供最小开发者工作流命令，完全基于 Bun 原生能力。
@@ -58,7 +60,7 @@ Elymono CLI (`@elymono/create-stack`) 提供最小开发者工作流命令，完
 ## 包结构
 
 ```
-cli-elysia/
+packages/cli/
 ├── src/
 │   ├── cli.ts              ← 主入口 + 参数分发
 │   ├── commands/

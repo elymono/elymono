@@ -3,7 +3,7 @@
 > 状态：设计稿（Phase 10 Step 2），未完全实施；与现状的差异见本节下方。
 > 第一版只提供两个模板：API Starter 与 Fullstack Backend。不增加第三个。
 
-**与现状的差异（2026-12-28 校准）**：模板不在本仓库，而在远程仓库 `https://github.com/elymono/templates.git`，根索引为 `elymono.stack.json`（模板目录由 `templates.<id>.dir` 指定），CLI 首次使用时 clone 到 `~/.cache/elymono/templates`；目前只有 `base` 模板（`templates/base/`，含 `apps/api`、`apps/web`、`packages/{db,ui}`、`deploy/`），`fullstack` 模板尚未建立。模板 `package.json` 中官方依赖用 `^0.1.0` 范围，第三方依赖保留精确版本。§2.6 提到的旧 `template/` 目录与本仓库无关。
+**与现状的差异（2026-12-29 校准）**：模板不在本仓库，而在远程仓库 `https://github.com/elymono/templates.git`，根索引为 `elymono.stack.json`（模板目录由 `templates.<id>.dir` 指定），CLI 首次使用时 clone 到 `~/.cache/elymono/templates`；目前只有 `base` 模板（`templates/base/`，含 `apps/api`、`apps/web`、`packages/{db,ui}`、`deploy/`），`fullstack` 模板尚未建立。模板 `package.json` 中官方依赖用 `^0.2.0` 范围，第三方依赖保留精确版本。§2.6 提到的旧 `template/` 目录与本仓库无关。
 
 ## 1. 设计原则
 

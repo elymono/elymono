@@ -1,6 +1,6 @@
 # CLI Template Design — 模板系统与创建体验
 
-> 状态：部分实施；与现状不一致处以 §0 为准（2026-12-28 校准）。
+> 状态：部分实施；与现状不一致处以 §0 为准（2026-12-29 校准）。
 > 现有 CLI：`packages/cli`（`@elymono/create-stack`）。本设计扩展它，不重写。
 
 ## 0. 现状（与后文设计稿的差异）
@@ -11,10 +11,10 @@
 |---|---|
 | 模板在 `src/template/{api,fullstack}`，随 CLI 打包 | 模板在远程 Git 仓库 `https://github.com/elymono/templates.git`（`src/templates/registry.ts`）。CLI 用 `git clone --depth 1` / `fetch` 同步到 `~/.cache/elymono/templates`；可用 `ELYMONO_TEMPLATES_REPO`、`ELYMONO_TEMPLATES_BRANCH`、`ELYMONO_TEMPLATES_DIR` 覆盖。模板目录读仓库根 `elymono.stack.json` 的 `templates.<id>.dir`（当前只有 `base`，目录 `templates/base/`） |
 | 两个模板：`api`、`fullstack` | 远程仓库当前只有 `base`（全栈骨架：`apps/api` + `apps/web` + `packages/{db,ui}` + `deploy/`） |
-| CLI 零外部依赖、`process.argv` 手工解析 | 基于 `@visulima/cerebro`，`create` / `dev` / `build` / `start` / `list` / `version` 命令；输出用 `@visulima/tabular`、`@visulima/spinner`；命令 handler 懒加载 |
+| CLI 零外部依赖、`process.argv` 手工解析 | 基于 `@visulima/cerebro`，`create` / `add` / `remove` / `status` / `dev` / `build` / `start` / `gen` / `migrate` / `doctor` / `list` 命令；输出用 `@visulima/tabular`、`@visulima/spinner`；命令 handler 懒加载 |
 | 版本号由 `version-sync` 生成 `src/version.ts` | `src/cli.ts` 运行时用 `Bun.file(new URL('../package.json', import.meta.url)).json()` 读取 `name` / `version` 传给 Cerebro |
-| `create` 支持交互式提问、`--yes` 默认模板 | 实际：`name` 必填；`--template` 缺省用 `api`；`--yes` 选项存在但无交互流程；非 TTY 不会提问 |
-| 模板依赖全部精确版本 | 模板仓库里的 `templates/base/package.json`、`templates/base/apps/api/package.json` 中官方依赖用 `^0.1.0` 范围；第三方依赖仍用精确版本；本仓库官方包的第三方依赖用范围版本 |
+| `create` 支持交互式提问、`--yes` 默认模板 | 实际：`name` 必填；`--template` 缺省用 `base`（`templates.find(t => t.id === 'base') ?? templates[0]`）；`--yes` 选项存在但无交互流程；非 TTY 不会提问 |
+| 模板依赖全部精确版本 | 模板仓库里的 `templates/base/package.json`、`templates/base/apps/api/package.json` 中官方依赖用 `^0.2.0` 范围；第三方依赖仍用精确版本；本仓库官方包的第三方依赖用范围版本 |
 
 其余（渲染跳过列表、只替换 `package.json` 与 `README.md` 的 `__PROJECT_NAME__`、模板禁止 `file:`、默认入口 `src/index.ts` 优先回退 `src/app.ts`、`--no-install`、安装失败退出码 2、渲染失败退出码 3）与实现一致。
 
@@ -261,7 +261,7 @@ npm 上 `@elymono` scope 当前未被占用（registry 查询返回 404），sco
 | 用例 | 断言 |
 |---|---|
 | 模板注册表 | 两个模板，`dir` 存在，包含 `package.json`、`tsconfig.json`、`README.md`、`.env.example`、`.gitignore` |
-| 模板内容规则 | 无 `file:`、无 `any`、无 `require(`、官方包依赖为 `^0.1.0` 范围 |
+| 模板内容规则 | 无 `file:`、无 `any`、无 `require(`、官方包依赖为 `^0.2.0` 范围 |
 | 名称校验 | 合法 / 非法用例表 |
 | 渲染 | 隐藏文件被复制；`__PROJECT_NAME__` 被替换；其他文件逐字节不变；跳过列表生效 |
 | 目标目录 | 空目录可用；非空目录退出码 1 |
@@ -271,31 +271,7 @@ npm 上 `@elymono` scope 当前未被占用（registry 查询返回 404），sco
 
 ### 8.2 生成测试（`bun run verify:templates`，联网）
 
-必须通过 CLI 真实生成项目，不能在模板目录里直接跑。流程见 `PHASE_10_STEP_2_DESIGN.md` §5。
+必须通过 CLI 真实生成项目，不能在模板目录里直接跑。
 
 本地模式下，测试脚本在**生成后的临时项目**里追加 `overrides` 指向本地官方包（见 `PACKAGE_VERSION_STRATEGY.md` §8.1）。脚本同时断言模板源目录不含 `file:`、生成项目除 `overrides` 外不含 `file:`。
 
-## 9. 向后兼容
-
-| 现有行为 | Phase 10 之后 |
-|---|---|
-| `elymono create <name>` | 保留。缺 `--template` 时：TTY 下提问，非 TTY 下报错（CI 需显式 `--template` 或 `--yes`）。若需要严格兼容旧脚本，可加 `--template api` |
-| `elymono dev [entry]` | 参数不变。默认入口改为 `src/index.ts` > `src/app.ts` |
-| `elymono build [entry] [--compile]` | 同上 |
-| `elymono start [entry]` | 同上 |
-| `findProjectRoot()` | 不变 |
-| `--help` / `--version` | 不变；版本号来自生成的 `src/version.ts` |
-| 已生成的旧 hello 项目 | 无 `src/index.ts`，回退到 `src/app.ts`，继续可用 |
-
-唯一有行为变化的是无参数 `create` 在非 TTY 下的表现，由「生成 hello 项目」变为「报错并提示参数」。这是引入模板选择的必然结果。
-
-## 10. 实施期验证项
-
-| # | 待验证 |
-|---|---|
-| 1 | `Bun.prompt` 在 Bun 1.5.0 的可用性与非 TTY 行为 |
-| 2 | `bunx` 执行 TypeScript bin（包装包）的行为 |
-| 3 | `bun create <template> <dest> --flags` 的参数透传 |
-| 4 | npm 安装后 `import.meta.dir` 推导模板路径 |
-| 5 | 模板目录随 `files` 打包后的完整性（含隐藏文件） |
-| 6 | 默认入口解析对旧项目的回归 |

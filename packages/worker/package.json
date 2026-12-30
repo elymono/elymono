@@ -1,0 +1,12 @@
+{
+  "name": "@elymono/worker",
+  "version": "0.2.0+2026.12.30",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": ["src"],
+  "scripts": { "test": "bun test", "typecheck": "bun x tsc --noEmit" },
+  "dependencies": { "@elymono/core": "workspace:*" },
+  "devDependencies": { "@types/bun": "catalog:", "typescript": "catalog:" },
+  "peerDependencies": { "@elymono/core": "^0.2.0" }
+}

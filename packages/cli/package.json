@@ -1,6 +1,6 @@
 {
   "name": "@elymono/create-stack",
-  "version": "0.1.4+2026.12.29",
+  "version": "0.2.0+2026.12.30",
   "type": "module",
   "bin": {
     "elymono": "./src/cli.ts"
@@ -13,7 +13,7 @@
     "typecheck": "bun x tsc --noEmit"
   },
   "dependencies": {
-    "@elymono/core": "^0.1.0",
+    "@elymono/core": "^0.2.0",
     "@visulima/boxen": "catalog:",
     "@visulima/cerebro": "catalog:",
     "@visulima/colorize": "catalog:",

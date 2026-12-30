@@ -1,26 +1,26 @@
 # Package Version Strategy — 版本同步与检查（现状说明）
 
-> 状态：已按 2026-12-28 的源码校准。版本号规则见 `DATE_BASED_VERSIONING.md`；
+> 状态：已按 2026-12-29 的源码校准。版本号规则见 `DATE_BASED_VERSIONING.md`；
 > 同步与发布由 `scripts/version-bump.ts`、`scripts/publish.ts` 完成（见 §1）。
 
 ## 1. 版本号怎么维护
 
-由 `bun run version:bump --write` 统一写入（SemVer + 日期 build metadata，当前 `0.1.0+2026.12.28`）：
+由 `bun run version:bump --write` 统一写入（SemVer + 日期 build metadata，当前 `versions.json` 的 `version`）：
 
-| 位置 | 内容 | 当前值 |
+| 位置 | 内容 | 示例 |
 |---|---|---|
-| `packages/core/package.json` | `version` | `0.1.0+2026.12.28` |
-| `packages/cli/package.json` | `version` | `0.1.0+2026.12.28` |
-| `packages/logger/package.json` | `version`；`peerDependencies["@elymono/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
-| `packages/auth/package.json` | `version`；`peerDependencies["@elymono/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
-| `packages/database/package.json` | `version`；`peerDependencies["@elymono/core"]` | `0.1.0+2026.12.28`；`^0.1.0` |
-| `packages/tsconfig/package.json` | `version`（`private: true`，不发布） | `0.1.0+2026.12.28` |
-| `versions.json` | `version` | `0.1.0+2026.12.28` |
+| `packages/core/package.json` | `version` | `<version>` |
+| `packages/cli/package.json` | `version` | `<version>` |
+| `packages/logger/package.json` | `version`；`peerDependencies["@elymono/core"]` | `<version>`；`^0.2.0` |
+| `packages/auth/package.json` | `version`；`peerDependencies["@elymono/core"]` | `<version>`；`^0.2.0` |
+| `packages/database/package.json` | `version`；`peerDependencies["@elymono/core"]` | `<version>`；`^0.2.0` |
+| `packages/tsconfig/package.json` | `version`（`private: true`，不发布） | `<version>` |
+| `versions.json` | `version` | `<version>` |
 
 `version:bump` 默认 patch+1，`--minor` / `--major` 递增对应段，`--init` 设为 `0.1.0`；不带 `--write` 只预览。
 `publish:packages` 按 `core → logger → auth → database → cli` 顺序执行 `bun publish --access public --tag latest`。
 
-CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读取 `packages/cli/package.json`，把 `name` / `version` 传给 Cerebro。`--version` 输出 `0.1.0+2026.12.28`。
+CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读取 `packages/cli/package.json`，把 `name` / `version` 传给 Cerebro。`--version` 输出 `<version>`。
 
 `versions.json` 里的 `external` 是外部依赖的参考版本表（elysia、better-auth、@visulima/pail 等），**不驱动**各包 `package.json`；各包第三方依赖仍写范围版本（`^` / `~` / `latest`）。
 
@@ -28,10 +28,10 @@ CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读�
 
 | 关系 | 写法 |
 |---|---|
-| 官方包 → `@elymono/core`（peer） | 范围 `^0.1.0` |
+| 官方包 → `@elymono/core`（peer） | 范围 `^0.2.0` |
 | 官方包 → `@elymono/core`（cli 的 dependencies） | `workspace:*`（`bun publish` 时改写为实际版本） |
 | 官方包 → 第三方 | 范围版本，例如 `better-auth: "~1.7.31"`、`elysia: "2.0.0-rc.7"`、`@visulima/pail: "latest"` |
-| 模板 → 官方包 | 范围 `^0.1.0`（模板在远程 `Elymono/templates` 仓库，不在本仓库内） |
+| 模板 → 官方包 | 范围 `^0.2.0`（模板在远程 `Elymono/templates` 仓库，不在本仓库内） |
 | 模板 | 禁止 `file:` 依赖 |
 
 ## 3. Bun Workspace
@@ -86,7 +86,7 @@ CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读�
 
 | 任务 | Phase | 状态 |
 |---|---|---|
-| `versions.json`、统一版本号 | 10 | 已完成（当前 `0.1.0+2026.12.28`，`version:bump` 维护） |
+| `versions.json`、统一版本号 | 10 | 已完成（当前 `versions.json` 的 `version`，`version:bump` 维护） |
 | 模板系统、CLI `create` 体验 | 10 | 已改为远程模板仓库方案，见 `CLI_TEMPLATE_DESIGN.md` |
 | Git 仓库初始化 | 10 | 已完成 |
 | npm 发布、registry 模式生成测试 | 11 | 待做，步骤见 `DATE_BASED_VERSIONING.md` §7 |
