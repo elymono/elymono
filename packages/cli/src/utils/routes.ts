@@ -125,4 +125,37 @@ export function installModuleWebSupport(projectRoot: string, moduleDir: string, 
     if (!existsSync(resolve(src, dir))) continue
     cpSync(resolve(src, dir), resolve(dest, dir), { recursive: true })
   }
+  // The module's public contract (TypeBox schemas + derived types) is copied
+  // next to the web helpers so pages, components and API clients type their
+  // requests/responses from the same source the server validates with.
+  const contract = resolve(moduleDir, 'contract')
+  if (existsSync(contract)) {
+    cpSync(contract, resolve(dest, 'contract'), { recursive: true })
+  }
+  // Web helpers refer to the contract through the virtual `@module/` prefix
+  // (the same prefix pages use); resolve it to the copied contract folder.
+  for (const file of listTsFiles(dest)) {
+    const content = readFileSync(file, 'utf-8')
+    if (!content.includes('@module/')) continue
+    writeFileSync(file, content.replaceAll('@module/', resolveModulePrefix(file, dest)))
+  }
+}
+
+/** All .ts/.tsx files under `dir`. */
+function listTsFiles(dir: string): string[] {
+  const out: string[] = []
+  if (!existsSync(dir)) return out
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name)
+    if (entry.isDirectory()) out.push(...listTsFiles(full))
+    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full)
+  }
+  return out
+}
+
+/** Relative import path (with trailing slash) from `file` to `dest`. */
+function resolveModulePrefix(file: string, dest: string): string {
+  const rel = relative(dirname(file), dest).split('\\').join('/')
+  const prefix = rel.startsWith('.') ? rel : `./${rel}`
+  return `${prefix}/`
 }

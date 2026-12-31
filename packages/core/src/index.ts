@@ -11,6 +11,7 @@ export {
   type AppContainer,
   type TypedScope,
 } from './application.js'
+export { diScope, type DiPlugin, type DiScope } from './di.js'
 export { defineModule, sortModules, type AppModule, type RegistryOf, type ConfigProviderEntry } from './module.js'
 export { createEventBus, EVENT_BUS_KEY, type EventBus, type EventHandler, type ModuleEvents, type EventPublishes, type EventSubscribeEntry, InMemoryEventBus, EventDispatchError, createOutbox, OUTBOX_KEY, type Outbox, type OutboxEntry, InMemoryOutbox } from './events.js'
 export { defineProvider, type ProviderDef, type AnyProviderDef } from './provider.js'

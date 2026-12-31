@@ -14,3 +14,4 @@ export type {
 } from './contract.js'
 
 export { Type } from 'typebox'
+export type { Static } from 'typebox'
