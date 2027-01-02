@@ -1,5 +1,5 @@
 {
-  "version": "0.2.1+2026.12.31",
+  "version": "0.2.2+2027.1.2",
   "external": {
     "elysia": "2.0.0-rc.13",
     "@inferdi/inferdi": "7.0.1",
