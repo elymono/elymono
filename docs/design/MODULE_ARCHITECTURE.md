@@ -50,12 +50,16 @@ new Elysia({ name: 'tenancy' })
 
 ### Error handling
 
-Errors use Elysia's built-in error model, not module-specific `ErrorSchema`
-entries in the response map:
+Errors use Elysia's built-in error model:
 
 - **Expected rejection** → `return status(401, { error: 'Unauthorized' })`.
-  A returned `status()` is an ordinary response (numeric status code), never
-  enters `onError`, and needs no `'401'` key in the `response` map.
+  A returned `status()` is an ordinary response and never enters `onError`.
+  Elysia 2 types `ctx.status` from the route's `response` map
+  (`SelectiveStatus<Route['response']>`): a route that declares only
+  `response: { 200: ... }` accepts only `200 | 'OK'` in `status()`, so a
+  non-2xx `status()` call needs that code declared in the `response` map
+  (with its body schema). When a module does not want to declare error
+  responses, `throw` an error instead and let `onError` convert it.
 - **Thrown errors** → `throw` them; Elysia's error hook catches them.
   Built-in classes cover the common cases: `NotFound` (no route),
   `ParseError` (bad body syntax), `ValidationError` (schema check failed),
@@ -69,11 +73,13 @@ entries in the response map:
   optional `headers` / `value()` / `detail`). Elysia builds the response from
   those properties; no `.onError()` registration is needed.
 
-Consequences for module code: the route `response` map holds success schemas
-only (`200: ...`), `contract/` does not export an `ErrorSchema`, and handlers
-do not define `responses` / `unauthorized` / `forbidden` / `notFound`
-constants. `status` is destructured from the handler context and called with
-a numeric status code (`status(404, ...)`, not `status('404', ...)`).
+Consequences for module code: `contract/` does not export an `ErrorSchema`;
+error bodies are plain `{ error: string }` objects or Elysia's problem
+documents. `status` is destructured from the handler context and called with
+a numeric status code (`status(401, ...)`, not `status('401', ...)`); if the
+route uses `status()` for 4xx, that code must be present in the route's
+`response` map. Otherwise throw (`new HTTPError(...)` or a custom class) and
+handle in `onError`.
 
 `elymono add <module>` copies `contract/` into `apps/web/src/modules/<id>/contract/`
 and rewrites the `@module/` import prefix in copied web helpers to relative

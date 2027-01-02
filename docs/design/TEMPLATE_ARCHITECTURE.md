@@ -38,12 +38,14 @@ await app.listen()
 
 ```ts
 // src/app.ts
-export function createApp(config: Readonly<AppConfig>): AppHandle {
+export function createApp(config: Readonly<AppConfig>): AppHandle<any> {
   return defineApp({ modules: [...], config })
 }
 ```
 
 已实测：`defineApp({ config })` 可用，不传 `configOptions` 时 Core 不会二次加载配置文件；配置值（如 `server.port`）正常生效。Fullstack 模板必须在应用初始化前拿到配置（迁移要用数据库路径和密钥），所以两个模板统一用这个模式。
+
+`createApp()` 的返回类型是 `AppHandle<any>`：`defineApp` 推断出的 `AppHandle<{ 'app.config': ConfigProviderEntry }>` 与 `AppHandle<ProviderRegistry>` 不兼容（`AppHandle` 的类型参数不协变），模板里按需宽化；Core 另提供 `AnyAppHandle` 作为不含 `any` 的宽化别名。
 
 ### 2.3 依赖注入
 
