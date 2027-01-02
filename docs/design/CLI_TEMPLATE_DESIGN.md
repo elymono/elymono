@@ -14,7 +14,13 @@
 | CLI 零外部依赖、`process.argv` 手工解析 | 基于 `@visulima/cerebro`，`create` / `add` / `remove` / `status` / `dev` / `build` / `start` / `gen` / `migrate` / `doctor` / `list` 命令；输出用 `@visulima/tabular`、`@visulima/spinner`；命令 handler 懒加载 |
 | 版本号由 `version-sync` 生成 `src/version.ts` | `src/cli.ts` 运行时用 `Bun.file(new URL('../package.json', import.meta.url)).json()` 读取 `name` / `version` 传给 Cerebro |
 | `create` 支持交互式提问、`--yes` 默认模板 | 实际：`name` 必填；`--template` 缺省用 `base`（`templates.find(t => t.id === 'base') ?? templates[0]`）；`--yes` 选项存在但无交互流程；非 TTY 不会提问 |
-| 模板依赖全部精确版本 | 模板仓库里的 `templates/base/package.json`、`templates/base/apps/api/package.json` 中官方依赖用 `^0.2.0` 范围；第三方依赖仍用精确版本；本仓库官方包的第三方依赖用范围版本 |
+| 模板依赖全部精确版本 | 模板仓库根 `package.json` 用 bun `workspaces.catalog` 统一管理：官方包 `^0.2.0`（auth/core/logger/schema/worker/create-stack/tsconfig）、第三方 `catalog:` 引用；`apps/api` 依赖 `@elymono/{auth,core,logger,schema}`，`apps/web` 依赖 `@elymono/tsconfig` |
+
+0.2 变更（2026-12-31 起实施）：
+
+- **模块契约**：模块有独立 `contract/` 目录（TypeBox schema + `Static` 类型，`@module/contract/...` 导入）。`elymono add` 把模块的 `web/{components,lib}` 与 `contract/` 一起复制到 `apps/web/src/modules/<id>/`，并把 `@module/` 前缀重写为相对路径（`packages/cli/src/utils/routes.ts::installModuleWebSupport`）。
+- **Elysia 路由规范**：路由 option 里声明 `params` / `body` / `response`（按状态码 map，key 用字符串 `'401'`）；handler 从 ctx 解构 `status`，用 `diScope<Services>()` 让 `ctx.di.scope.get(key)` 类型完整。
+- CLI 已发布的 `0.2.1` 包含上述 contract 复制逻辑；`@elymono/tsconfig` 必须随包发布（见 `DATE_BASED_VERSIONING.md`）。
 
 其余（渲染跳过列表、只替换 `package.json` 与 `README.md` 的 `__PROJECT_NAME__`、模板禁止 `file:`、默认入口 `src/index.ts` 优先回退 `src/app.ts`、`--no-install`、安装失败退出码 2、渲染失败退出码 3）与实现一致。
 

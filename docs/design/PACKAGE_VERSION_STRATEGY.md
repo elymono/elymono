@@ -1,6 +1,6 @@
 # Package Version Strategy — 版本同步与检查（现状说明）
 
-> 状态：已按 2026-12-29 的源码校准。版本号规则见 `DATE_BASED_VERSIONING.md`；
+> 状态：已按 2027-01-02 的源码校准（当前版本 `0.2.1+2026.12.31`）。版本号规则见 `DATE_BASED_VERSIONING.md`；
 > 同步与发布由 `scripts/version-bump.ts`、`scripts/publish.ts` 完成（见 §1）。
 
 ## 1. 版本号怎么维护
@@ -10,19 +10,21 @@
 | 位置 | 内容 | 示例 |
 |---|---|---|
 | `packages/core/package.json` | `version` | `<version>` |
+| `packages/schema/package.json` | `version` | `<version>` |
+| `packages/tsconfig/package.json` | `version`（公开包，随其它包发布） | `<version>` |
 | `packages/cli/package.json` | `version` | `<version>` |
 | `packages/logger/package.json` | `version`；`peerDependencies["@elymono/core"]` | `<version>`；`^0.2.0` |
 | `packages/auth/package.json` | `version`；`peerDependencies["@elymono/core"]` | `<version>`；`^0.2.0` |
 | `packages/database/package.json` | `version`；`peerDependencies["@elymono/core"]` | `<version>`；`^0.2.0` |
-| `packages/tsconfig/package.json` | `version`（`private: true`，不发布） | `<version>` |
+| `packages/worker/package.json` | `version`；`peerDependencies["@elymono/core"]` | `<version>`；`^0.2.0` |
 | `versions.json` | `version` | `<version>` |
 
 `version:bump` 默认 patch+1，`--minor` / `--major` 递增对应段，`--init` 设为 `0.1.0`；不带 `--write` 只预览。
-`publish:packages` 按 `core → logger → auth → database → cli` 顺序执行 `bun publish --access public --tag latest`。
+`publish:packages` 按 `core → schema → tsconfig → logger → auth → database → worker → cli` 顺序执行 `bun publish --access public --tag latest`（`scripts/publish.ts` 的 `PUBLISH_ORDER`；`private: true` 的包自动跳过）。
 
 CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读取 `packages/cli/package.json`，把 `name` / `version` 传给 Cerebro。`--version` 输出 `<version>`。
 
-`versions.json` 里的 `external` 是外部依赖的参考版本表（elysia、better-auth、@visulima/pail 等），**不驱动**各包 `package.json`；各包第三方依赖仍写范围版本（`^` / `~` / `latest`）。
+`versions.json` 里的 `external` 是外部依赖的参考版本表（elysia、better-auth、@visulima/pail 等），**不驱动**各包 `package.json`；各包第三方依赖仍写范围版本（`^` / `~` / `latest`）或 monorepo 内的 `catalog:`。
 
 ## 2. 依赖规则
 
@@ -30,8 +32,8 @@ CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读�
 |---|---|
 | 官方包 → `@elymono/core`（peer） | 范围 `^0.2.0` |
 | 官方包 → `@elymono/core`（cli 的 dependencies） | `workspace:*`（`bun publish` 时改写为实际版本） |
-| 官方包 → 第三方 | 范围版本，例如 `better-auth: "~1.7.31"`、`elysia: "2.0.0-rc.7"`、`@visulima/pail: "latest"` |
-| 模板 → 官方包 | 范围 `^0.2.0`（模板在远程 `Elymono/templates` 仓库，不在本仓库内） |
+| 官方包 → 第三方 | 范围版本，例如 `better-auth: "~1.7.31"`、`elysia: "2.0.0-rc.13"`、`typebox: "^1.4.12"` |
+| 模板 → 官方包 | 范围 `^0.2.0`（模板在远程 `Elymono/templates` 仓库，不在本仓库内；模板根 `workspaces.catalog` 统一管理） |
 | 模板 | 禁止 `file:` 依赖 |
 
 ## 3. Bun Workspace
@@ -47,12 +49,12 @@ CLI 不维护单独的版本常量：`packages/cli/src/cli.ts` 在运行时读�
 ```
 
 - 只有 `packages/*` 进入 workspace；`tests/validation/*` 与 `examples/hello-world` 保持独立，用 `file:` 依赖本地包，用于端到端验证。
-- 根 `package.json` 的 `catalog` 只定义了 `@types/bun` 和 `typescript`，各包用 `"catalog:"` 引用，实际版本取自 `bun.lock`。
+- 根 `package.json` 的 `catalog` 统一管理第三方依赖版本（elysia、better-auth、@inferdi/*、typebox、typebox-standard-schema、@visulima/*、@types/bun、typescript），各包用 `"catalog:"` 引用；实际解析版本见 `bun.lock`。
 - 根目录只有一份 `bun.lock`；各包依赖装在各自的 `node_modules` 下。
 
-## 4. 本地验证未发布包
+## 4. 本地验证包
 
-官方包尚未发布到 npm，验证应用/示例通过 `file:` 依赖本地目录：
+官方包已发布到 npm（`0.2.1`），模板与生成项目按 `^0.2.0` 从 npm 安装；只有验证应用/示例通过 `file:` 依赖本地目录：
 
 ```json
 {
