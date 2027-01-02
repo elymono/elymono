@@ -3,7 +3,7 @@
 > 状态：设计稿（Phase 10 Step 2），未完全实施；与现状的差异见本节下方。
 > 第一版只提供两个模板：API Starter 与 Fullstack Backend。不增加第三个。
 
-**与现状的差异（2027-01-02 校准）**：模板不在本仓库，而在远程仓库 `https://github.com/elymono/templates.git`，根索引为 `elymono.stack.json`（模板目录由 `templates.<id>.dir` 指定），CLI 首次使用时 clone 到 `~/.cache/elymono/templates`；目前只有 `base` 模板（`templates/base/`，含 `apps/api`、`apps/web`、`packages/{db,ui}`、`deploy/`），`fullstack` 模板尚未建立。模板根 `package.json` 用 bun `workspaces.catalog` 统一版本：官方依赖 `^0.2.0`，第三方 `catalog:` 引用。`apps/web` 需要 `@elymono/schema`（模块 contract 复制到 `apps/web/src/modules/<id>/contract/` 后由页面/组件导入 `Type`、`Static`），当前模板 catalog 已有 `@elymono/schema`，但 `apps/web/package.json` 未直接声明它，仅依赖 workspace 提升；若出现解析问题，把 `"@elymono/schema": "catalog:"` 加到 `apps/web` 的 `dependencies`。`apps/api/src/app.ts` 的 `createApp()` 返回 `AppHandle<any>`（`AppHandle<{ 'app.config': ConfigProviderEntry }>` 与 `AppHandle<ProviderRegistry>` 不兼容，宽化类型见 `AnyAppHandle`）。§2.6 提到的旧 `template/` 目录与本仓库无关。
+**与现状的差异（2027-01-02 校准）**：模板不在本仓库，而在远程仓库 `https://github.com/elymono/templates.git`，根索引为 `elymono.stack.json`（模板目录由 `templates.<id>.dir` 指定），CLI 首次使用时 clone 到 `~/.cache/elymono/templates`；目前只有 `base` 模板（`templates/base/`，含 `apps/api`、`apps/web`、`packages/{db,ui}`、`deploy/`），`fullstack` 模板尚未建立。模板根 `package.json` 用 bun `workspaces.catalog` 统一版本：官方依赖 `^0.2.0`，第三方 `catalog:` 引用。`apps/web` 需要 `@elymono/schema`（模块 contract 复制到 `apps/web/src/modules/<id>/contract/` 后由页面/组件导入 `Type`、`Static`），模板 catalog 与 `apps/web/package.json` 均已直接声明 `"@elymono/schema": "catalog:"`。`apps/api/src/app.ts` 的 `createApp()` 返回 `AppHandle<any>`（`AppHandle<{ 'app.config': ConfigProviderEntry }>` 与 `AppHandle<ProviderRegistry>` 不兼容，宽化类型见 `AnyAppHandle`）。§2.6 提到的旧 `template/` 目录与本仓库无关。
 
 ## 1. 设计原则
 

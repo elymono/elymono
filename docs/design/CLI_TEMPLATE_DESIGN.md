@@ -14,7 +14,7 @@
 | CLI 零外部依赖、`process.argv` 手工解析 | 基于 `@visulima/cerebro`，`create` / `add` / `remove` / `status` / `dev` / `build` / `start` / `gen` / `migrate` / `doctor` / `list` 命令；输出用 `@visulima/tabular`、`@visulima/spinner`；命令 handler 懒加载 |
 | 版本号由 `version-sync` 生成 `src/version.ts` | `src/cli.ts` 运行时用 `Bun.file(new URL('../package.json', import.meta.url)).json()` 读取 `name` / `version` 传给 Cerebro |
 | `create` 支持交互式提问、`--yes` 默认模板 | 实际：`name` 必填；`--template` 缺省用 `base`（`templates.find(t => t.id === 'base') ?? templates[0]`）；`--yes` 选项存在但无交互流程；非 TTY 不会提问 |
-| 模板依赖全部精确版本 | 模板仓库根 `package.json` 用 bun `workspaces.catalog` 统一管理：官方包 `^0.2.0`（auth/core/logger/schema/worker/create-stack/tsconfig）、第三方 `catalog:` 引用；`apps/api` 依赖 `@elymono/{auth,core,logger,schema}`，`apps/web` 依赖 `@elymono/tsconfig` |
+| 模板依赖全部精确版本 | 模板仓库根 `package.json` 用 bun `workspaces.catalog` 统一管理：官方包 `^0.2.0`（auth/core/logger/schema/worker/create-stack/tsconfig）、第三方 `catalog:` 引用；`apps/api` 依赖 `@elymono/{auth,core,logger,schema}`，`apps/web` 依赖 `@elymono/{schema,tsconfig}` |
 
 0.2 变更（2026-12-31 起实施）：
 

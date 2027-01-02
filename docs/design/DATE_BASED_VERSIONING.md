@@ -77,7 +77,7 @@ bun run publish:packages          # 按 core → schema → tsconfig → logger 
 | 官方包之间的 `peerDependencies` | 范围 `^<major>.<minor>.0` | auth / database / logger / worker 写 `"@elymono/core": "^0.2.0"` |
 | 官方包之间的 `dependencies`（cli） | `workspace:*` | 发布时由 `bun publish` 替换成实际版本 |
 | 官方包对第三方 | 范围版本 | `^` / `~` / `latest` 均可，例如 `better-auth: "~1.7.31"`、`@visulima/pail: "catalog:"`（monorepo 内）、`typebox: "^1.4.12"` |
-| 模板的官方依赖 | 范围 `^0.2.0`（bun catalog） | `templates/base/package.json` 的 `workspaces.catalog` 定义 `@elymono/{auth,core,logger,schema,worker,create-stack,tsconfig}: "^0.2.0"`；`apps/api` 引入 auth / core / logger / schema，`apps/web` 引入 tsconfig |
+| 模板的官方依赖 | 范围 `^0.2.0`（bun catalog） | `templates/base/package.json` 的 `workspaces.catalog` 定义 `@elymono/{auth,core,logger,schema,worker,create-stack,tsconfig}: "^0.2.0"`；`apps/api` 引入 auth / core / logger / schema，`apps/web` 引入 schema + tsconfig |
 | 模板 | 禁止 `file:` 依赖 | CLI 渲染前会检查，命中则退出码 3 |
 
 **旧稿「所有依赖禁止 `^`、`~`、`*`、`latest`」已废弃**：第三方依赖使用范围版本是当前约定，不要求精确锁定。
