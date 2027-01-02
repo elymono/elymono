@@ -19,7 +19,7 @@
 0.2 变更（2026-12-31 起实施）：
 
 - **模块契约**：模块有独立 `contract/` 目录（TypeBox schema + `Static` 类型，`@module/contract/...` 导入）。`elymono add` 把模块的 `web/{components,lib}` 与 `contract/` 一起复制到 `apps/web/src/modules/<id>/`，并把 `@module/` 前缀重写为相对路径（`packages/cli/src/utils/routes.ts::installModuleWebSupport`）。
-- **Elysia 路由规范**：路由 option 里声明 `params` / `body` / `response`（按状态码 map，key 用字符串 `'401'`）；handler 从 ctx 解构 `status`，用 `diScope<Services>()` 让 `ctx.di.scope.get(key)` 类型完整。
+- **Elysia 路由规范**：路由 option 里声明 `params` / `body` / `response`（`response` 只放成功状态码，如 `200`）；handler 从 ctx 解构 `status` 并返回数字状态码（`status(401, ...)`），预期拒绝用 `return status(...)`，抛出的错误交给 Elysia 内置错误类（`NotFound` / `ParseError` / `ValidationError` / `HTTPError`）与 `onError`；用 `diScope<Services>()` 让 `ctx.di.scope.get(key)` 类型完整。
 - CLI 已发布的 `0.2.1` 包含上述 contract 复制逻辑；`@elymono/tsconfig` 必须随包发布（见 `DATE_BASED_VERSIONING.md`）。
 
 其余（渲染跳过列表、只替换 `package.json` 与 `README.md` 的 `__PROJECT_NAME__`、模板禁止 `file:`、默认入口 `src/index.ts` 优先回退 `src/app.ts`、`--no-install`、安装失败退出码 2、渲染失败退出码 3）与实现一致。

@@ -37,7 +37,7 @@ new Elysia({ name: 'tenancy' })
   .use(diScope<TenancyServices>())
   .post('/api/tenancy/orgs', {
     body: CreateOrgBodySchema,
-    response: { 200: OrgResponseSchema, '401': ErrorSchema },
+    response: { 200: OrgResponseSchema },
   }, async ({ di, body, status }) => { ... })
 ```
 
@@ -46,9 +46,34 @@ new Elysia({ name: 'tenancy' })
   inside handlers. Every standalone module Elysia instance must `.use()` it
   and its other dependencies (`createAuthPlugin`, etc.) because instances do
   not inherit the host app's context.
-- Response map keys are strings (`'401'`, `'404'`), and `status` must be
-  destructured from the handler context (`status('401', { error })`).
 - `@elymono/schema` re-exports `Static` from `typebox` (`import { Type, type Static } from '@elymono/schema'`).
+
+### Error handling
+
+Errors use Elysia's built-in error model, not module-specific `ErrorSchema`
+entries in the response map:
+
+- **Expected rejection** → `return status(401, { error: 'Unauthorized' })`.
+  A returned `status()` is an ordinary response (numeric status code), never
+  enters `onError`, and needs no `'401'` key in the `response` map.
+- **Thrown errors** → `throw` them; Elysia's error hook catches them.
+  Built-in classes cover the common cases: `NotFound` (no route),
+  `ParseError` (bad body syntax), `ValidationError` (schema check failed),
+  `InternalServerError`, `InvalidCookie`.
+- **Module-level handling** →
+  `.onError(ValidationError, ({ status }) => status(400, { error: 'Invalid request' }))`
+  and a catch-all `.onError(({ error, status }) => ...)` for unexpected
+  failures (`instanceof InternalServerError`, etc.).
+- **Custom errors** → `class X extends HTTPError.id('TENANCY_NOT_FOUND', 404)`
+  or any `Error` implementing the `HTTPError` interface (`type` + `status` +
+  optional `headers` / `value()` / `detail`). Elysia builds the response from
+  those properties; no `.onError()` registration is needed.
+
+Consequences for module code: the route `response` map holds success schemas
+only (`200: ...`), `contract/` does not export an `ErrorSchema`, and handlers
+do not define `responses` / `unauthorized` / `forbidden` / `notFound`
+constants. `status` is destructured from the handler context and called with
+a numeric status code (`status(404, ...)`, not `status('404', ...)`).
 
 `elymono add <module>` copies `contract/` into `apps/web/src/modules/<id>/contract/`
 and rewrites the `@module/` import prefix in copied web helpers to relative
